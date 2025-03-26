@@ -38,3 +38,5 @@ export * from './get-pkp-tool-registry-contract';
 export * from './get-policy-parameters';
 export * from './network-config';
 export * from './access-control-conditions';
+export * from './get-pkp-permissions-contract';
+export * from './check-lit-auth-address-is-erc721-owner';

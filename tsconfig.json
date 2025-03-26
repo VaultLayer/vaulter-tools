@@ -44,6 +44,12 @@
     },
     {
       "path": "./packages/aw-contracts-sdk"
+    },
+    {
+      "path": "./packages/aw-tool-vl-sign-ecdsa"
+    },
+    {
+      "path": "./packages/aw-tool-vl-sign-psbt"
     }
   ]
 }

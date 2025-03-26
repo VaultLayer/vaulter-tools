@@ -7,7 +7,8 @@
     "clean": "node tools/clean.js",
     "lint": "npx nx run-many -t lint",
     "test": "npx nx run-many -t test -- --passWithNoTests",
-    "deploy:tools": "npx nx deploy aw-tool-uniswap-swap && npx nx deploy aw-tool-sign-ecdsa && npx nx deploy aw-tool-erc20-transfer && npx nx deploy aw-tool-sign-eddsa && npx nx deploy aw-tool-jupiter-swap && npx nx deploy aw-tool-enso",
+    "deploy:test": "npx nx deploy aw-tool-vl-sign-psbt",
+    "deploy:tools": "npx nx deploy aw-tool-uniswap-swap && npx nx deploy aw-tool-sign-ecdsa && npx nx deploy aw-tool-erc20-transfer && npx nx deploy aw-tool-sign-eddsa && npx nx deploy aw-tool-jupiter-swap && npx nx deploy aw-tool-enso && npx nx deploy aw-tool-vl-sign-ecdsa && npx nx deploy aw-tool-vl-sign-psbt",
     "start:cli": "pnpm build && pnpm deploy:tools && NO_DEPRECATION=* node packages/law-cli/dist/src/index.js",
     "start:cli:no-build": "NO_DEPRECATION=* node packages/law-cli/dist/src/index.js",
     "docs": "npx typedoc --options typedoc.json",
@@ -64,5 +65,6 @@
   },
   "dependencies": {
     "@lit-protocol/misc": "^7.0.6"
-  }
+  },
+  "packageManager": "pnpm@10.6.5+sha512.cdf928fca20832cd59ec53826492b7dc25dc524d4370b6b4adbf65803d32efaa6c1c88147c0ae4e8d579a6c9eec715757b50d4fa35eea179d868eada4ed043af"
 }

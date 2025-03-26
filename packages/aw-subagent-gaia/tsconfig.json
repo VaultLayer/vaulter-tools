@@ -4,6 +4,12 @@
   "include": [],
   "references": [
     {
+      "path": "../aw-tool-vl-sign-psbt"
+    },
+    {
+      "path": "../aw-tool-vl-sign-ecdsa"
+    },
+    {
       "path": "../aw-tool-uniswap-swap"
     },
     {
@@ -22,10 +28,10 @@
       "path": "../aw-tool-enso"
     },
     {
-      "path": "../aw-tool"
+      "path": "../aw-tool-registry"
     },
     {
-      "path": "../aw-tool-registry"
+      "path": "../aw-tool"
     },
     {
       "path": "../aw-contracts-sdk"

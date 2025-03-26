@@ -16,6 +16,12 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
+      "path": "../aw-tool-vl-sign-psbt/tsconfig.lib.json"
+    },
+    {
+      "path": "../aw-tool-vl-sign-ecdsa/tsconfig.lib.json"
+    },
+    {
       "path": "../aw-tool-uniswap-swap/tsconfig.lib.json"
     },
     {
@@ -34,10 +40,10 @@
       "path": "../aw-tool-enso/tsconfig.lib.json"
     },
     {
-      "path": "../aw-tool/tsconfig.lib.json"
+      "path": "../aw-tool-registry/tsconfig.lib.json"
     },
     {
-      "path": "../aw-tool-registry/tsconfig.lib.json"
+      "path": "../aw-tool/tsconfig.lib.json"
     },
     {
       "path": "../aw-contracts-sdk/tsconfig.lib.json"

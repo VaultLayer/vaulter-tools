@@ -12,6 +12,8 @@
     "@lit-protocol/aw-tool-sign-ecdsa": "workspace:*",
     "@lit-protocol/aw-tool-sign-eddsa": "workspace:*",
     "@lit-protocol/aw-tool-uniswap-swap": "workspace:*",
+    "@lit-protocol/aw-tool-vl-sign-ecdsa": "workspace:*",
+    "@lit-protocol/aw-tool-vl-sign-psbt": "workspace:*",
     "ethers": "5.7.2",
     "tslib": "^2.3.0"
   },

@@ -11,6 +11,9 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
+      "path": "../aw-tool-vl-call-contract/tsconfig.lib.json"
+    },
+    {
       "path": "../aw-tool-vl-sign-psbt/tsconfig.lib.json"
     },
     {

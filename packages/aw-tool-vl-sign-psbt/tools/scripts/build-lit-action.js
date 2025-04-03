@@ -17,8 +17,7 @@ async function buildFile(entryPoint, outfile, network, config) {
         PKP_TOOL_REGISTRY_ADDRESS: `"${config.pkpToolRegistryAddress}"`,
       },
       inject: ['./buffer.shim.js'],
-      target: ['es2020'],
-      //target: ['deno1.0']
+      target: ['deno1.0']
     });
     console.log(
       `Successfully built ${path.basename(entryPoint)} for network: ${network}`

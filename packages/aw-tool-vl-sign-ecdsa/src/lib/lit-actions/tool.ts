@@ -5,6 +5,7 @@ import {
   NETWORK_CONFIG,
   getPkpPermissionsContract,
   checkLitAuthAddressIsErc721Owner,
+  getRandomRpcUrl,
 } from '@lit-protocol/aw-tool';
 
 import { signMessage } from './utils/';
@@ -13,8 +14,8 @@ declare global {
   // Required Inputs
   const params: {
     pkpEthAddress: string;
-    message: string;
     authSig: string;
+    message: string;
   };
 }
 
@@ -40,10 +41,13 @@ declare global {
     );
     console.log("ERC721 authSig:", params.authSig);
     const authSig = JSON.parse(params.authSig);
+    // Randomly select an RPC URL from the available options
+    const authSigRpcUrl = await getRandomRpcUrl(authSig.chain);
     const isErc721Owner = await checkLitAuthAddressIsErc721Owner(
       pkpPermissionsContract,
       pkp.tokenId,
-      authSig.chainId,
+      authSigRpcUrl,
+      authSig.chain,
       authSig.contractAddress,
       authSig.erc721TokenId,
     );

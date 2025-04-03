@@ -1,0 +1,108 @@
+import {
+  checkLitAuthAddressIsDelegatee,
+  getPolicyParameters,
+  getPkpToolRegistryContract,
+} from '@lit-protocol/aw-tool';
+
+declare global {
+  const parentToolIpfsCid: string;
+  const pkpToolRegistryContractAddress: string;
+  const pkpTokenId: string;
+  const delegateeAddress: string;
+  const contractInfo: {
+    contractAddress: string;
+    functionAbi: string;
+    functionName: string;
+    functionArgs: any[];
+    value?: string;
+  };
+}
+
+(async () => {
+  const pkpToolRegistryContract = await getPkpToolRegistryContract(
+    pkpToolRegistryContractAddress
+  );
+
+  const isDelegatee = await checkLitAuthAddressIsDelegatee(
+    pkpToolRegistryContract,
+    pkpTokenId
+  );
+
+  if (!isDelegatee) {
+    throw new Error(
+      `Session signer ${ethers.utils.getAddress(
+        LitAuth.authSigAddress
+      )} is not a delegatee for PKP ${pkpTokenId}`
+    );
+  }
+
+  const policyParameters = await getPolicyParameters(
+    pkpToolRegistryContract,
+    pkpTokenId,
+    parentToolIpfsCid,
+    delegateeAddress,
+    ['maxAmount', 'allowedContracts', 'allowedFunctions']
+  );
+
+  let maxAmount: any;
+  let allowedContracts: string[] = [];
+  let allowedFunctions: string[] = [];
+
+  console.log(`Retrieved policy parameters: ${JSON.stringify(policyParameters)}`);
+
+  for (const parameter of policyParameters) {
+    const value = ethers.utils.toUtf8String(parameter.value);
+
+    switch (parameter.name) {
+      case 'maxAmount':
+        maxAmount = ethers.BigNumber.from(value);
+        console.log(`Formatted maxAmount: ${maxAmount.toString()}`);
+        break;
+      case 'allowedContracts':
+        allowedContracts = JSON.parse(value).map((addr: string) =>
+          ethers.utils.getAddress(addr)
+        );
+        console.log(`Formatted allowedContracts: ${allowedContracts.join(', ')}`);
+        break;
+      case 'allowedFunctions':
+        allowedFunctions = JSON.parse(value);
+        console.log(`Formatted allowedFunctions: ${allowedFunctions.join(', ')}`);
+        break;
+    }
+  }
+
+  if (allowedContracts.length > 0) {
+    const userContract = ethers.utils.getAddress(contractInfo.contractAddress);
+    console.log(`Checking if ${userContract} is an allowed contract...`);
+
+    if (!allowedContracts.includes(userContract)) {
+      throw new Error(
+        `Contract ${userContract} not allowed. Allowed contracts: ${allowedContracts.join(', ')}`
+      );
+    }
+  }
+
+  if (allowedFunctions.length > 0) {
+    console.log(`Checking if ${contractInfo.functionName} is an allowed function...`);
+
+    if (!allowedFunctions.includes(contractInfo.functionName)) {
+      throw new Error(
+        `Function ${contractInfo.functionName} not allowed. Allowed functions: ${allowedFunctions.join(', ')}`
+      );
+    }
+  }
+
+  if (maxAmount) {
+    const valueToCheck = contractInfo.value || '0';
+    const valueBN = ethers.BigNumber.from(valueToCheck);
+    console.log(`Checking if value ${valueBN.toString()} exceeds maxAmount ${maxAmount.toString()}...`);
+
+    if (valueBN.gt(maxAmount)) {
+      throw new Error(
+        `Transaction value ${ethers.utils.formatUnits(valueBN)} exceeds max allowed ${ethers.utils.formatUnits(maxAmount)}`
+      );
+    }
+  }
+
+  console.log('Policy parameters validated');
+})();

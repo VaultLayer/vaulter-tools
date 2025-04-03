@@ -5,6 +5,7 @@ import {
   NETWORK_CONFIG,
   getPkpPermissionsContract, 
   checkLitAuthAddressIsErc721Owner,
+  getRandomRpcUrl
 } from '@lit-protocol/aw-tool';
 
 import { getBtcPubkey, getBtcSignature, pushTx } from './utils/';
@@ -17,7 +18,7 @@ declare global {
     pkpEthAddress: string;
     psbtBase64: string;
     authSig: string;
-    btcNetwork: string;
+    btcNetwork: "livenet" | "testnet";
   };
 }
 
@@ -43,10 +44,13 @@ declare global {
     );
     console.log("ERC721 authSig:", params.authSig);
     const authSig = JSON.parse(params.authSig);
+    // Randomly select an RPC URL from the available options
+    const authSigRpcUrl = await getRandomRpcUrl(authSig.chain);
     const isErc721Owner = await checkLitAuthAddressIsErc721Owner(
       pkpPermissionsContract,
       pkp.tokenId,
-      authSig.chainId,
+      authSigRpcUrl,
+      authSig.chain,
       authSig.contractAddress,
       authSig.erc721TokenId,
     );
@@ -95,22 +99,32 @@ declare global {
 
     // Derive Bitcoin pubKey fom pkp.publicKey
     const btcPubKey = getBtcPubkey(pkp.publicKey);
-
-    await psbt.signAllInputsAsync({
-      publicKey: btcPubKey,
-      sign: async (hash: Buffer, lowerR: boolean): Promise<Buffer> => {
-        // sign the hash externally (e.g., via Ledger, browser wallet, or WASM)
-        return await getBtcSignature(pkp.publicKey, hash);
-      },
-    });
+    
+    for (let i = 0; i < psbt.inputCount; i++) {
+      await psbt.signInputAsync(i, {
+        publicKey: btcPubKey,
+        sign: (hash: Buffer): Promise<Buffer> => {
+          return new Promise(async (resolve, reject) => {
+            try {
+              //console.log(`Calling getBtcSignature for input ${i} with hash:`, hash.toString('hex'));
+              const signature = await getBtcSignature(pkp.publicKey, hash);
+              //console.log(`Signature for input ${i}:`, signature.toString('hex'));
+              resolve(signature);
+            } catch (err) {
+              reject(err);
+            }
+          });
+        },
+      });
+    }
     
     psbt.finalizeAllInputs();
     const txHex = psbt.extractTransaction().toHex();
-    console.log(`Signed Tx: ${txHex}`);
+    //console.log(`Signed Tx: ${txHex}`);
 
     // RunOnce
     let txId = await Lit.Actions.runOnce({ waitForResponse: true, name: "txnSender" }, async () => {
-      return await pushTx(txHex); //return the txId to be broadcast to all other nodes
+      return await pushTx(txHex, params.btcNetwork); //return the txId to be broadcast to all other nodes
     });
     console.log(`Bitcoin TxId: ${txId}`);  
 

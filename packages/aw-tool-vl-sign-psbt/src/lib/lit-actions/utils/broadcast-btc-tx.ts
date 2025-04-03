@@ -1,37 +1,53 @@
-import fetch from 'node-fetch';
+/// <reference lib="dom" />
 
 /**
- * Broadcasts a transaction hex string to mempool.space.
+ * Returns a random RPC endpoint URL for broadcasting Bitcoin transactions
+ * based on the specified network.
+ */
+function getRandomRpcEndpoint(network: "livenet" | "testnet"): string {
+  const endpoints =
+    network === "livenet"
+      ? [
+        "https://mempool.space/api",
+        "https://blockstream.info/api",
+      ]
+      : [
+        "https://mempool.space/testnet/api",
+        "https://blockstream.info/testnet/api",
+      ];
+  // Return a random endpoint from the list.
+  return endpoints[Math.floor(Math.random() * endpoints.length)];
+}
+
+/**
+ * Broadcasts a Bitcoin transaction to a randomly selected free provider.
  *
- * @param txHex - The transaction in hex format.
+ * For mempool.space and Blockstream, the API expects the raw transaction hex
+ * as a plain text POST body to the /tx endpoint.
+ *
+ * @param txHex - The raw transaction in hex format.
+ * @param network - "livenet" or "testnet" (default "livenet").
  * @returns The transaction ID as a string.
  */
-
-export const bitcoinRpc = {
-    testnet: 'https://mempool.space/testnet4/api',
-    mainnet: 'https://mempool.space/api',
-  };
-
 export async function pushTx(
-    txHex: string
-  ): Promise<string> {
-    // Choose the endpoint based on network.
-    const baseUrl = params.btcNetwork === "testnet" ? bitcoinRpc.testnet : bitcoinRpc.mainnet;
-    const url = `${baseUrl}/tx`;
-  
-    // Broadcast the transaction via a POST request.
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: txHex,
-    });
-  
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Error broadcasting transaction: ${errorText}`);
-    }
-  
-    // The API returns the transaction ID as plain text.
-    return await response.text();
+  txHex: string,
+  network: "livenet" | "testnet" = "livenet"
+): Promise<string> {
+  const endpoint = getRandomRpcEndpoint(network);
+
+  const url = `${endpoint}/tx`;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: txHex,
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Error broadcasting transaction: ${errorText}`);
   }
-  
+
+  const txId = await response.text();
+
+  return txId;
+}

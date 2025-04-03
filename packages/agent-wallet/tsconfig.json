@@ -4,6 +4,9 @@
   "include": [],
   "references": [
     {
+      "path": "../aw-tool-vl-call-contract"
+    },
+    {
       "path": "../aw-tool-vl-sign-psbt"
     },
     {

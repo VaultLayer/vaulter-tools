@@ -7,6 +7,7 @@ import { JupiterSwap } from '@lit-protocol/aw-tool-jupiter-swap';
 import { Enso } from '@lit-protocol/aw-tool-enso';
 import { VlSignEcdsa } from '@lit-protocol/aw-tool-vl-sign-ecdsa';
 import { VlSignPsbt } from '@lit-protocol/aw-tool-vl-sign-psbt';
+import { VlCallContract } from '@lit-protocol/aw-tool-vl-call-contract';
 
 /**
  * Represents the Lit network environment.
@@ -132,3 +133,4 @@ registerTool('JupiterSwap', JupiterSwap);
 registerTool('Enso', Enso);
 registerTool('VlSignEcdsa', VlSignEcdsa);
 registerTool('VlSignPsbt', VlSignPsbt);
+registerTool('VlCallContract', VlCallContract);

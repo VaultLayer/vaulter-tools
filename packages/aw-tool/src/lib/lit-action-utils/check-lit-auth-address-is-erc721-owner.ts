@@ -1,53 +1,6 @@
 
 // VaultLayer ERC721 AuthMethodType
-const ERC721_AUTH_METHOD_TYPE = "ERC721_V0_4";
-
-/**
- * RPC URLs configuration mapping for different blockchain networks.
- * Provides predefined RPC URLs with multiple options per supported chain.
- *
- * @property core - Core blockchain RPC URLs
- * @property bob - Bob blockchain RPC URLs
- * @property bitlayer - Bitlayer blockchain RPC URLs
- */
-export const RPC_URL_CONFIG: Record<string, readonly string[]> = {
-  core: [
-    "https://rpc.coredao.org",
-    "https://1rpc.io/core",
-    "https://rpc-core.icecreamswap.com",
-  ],
-  bob: [
-    "https://rpc.gobob.xyz/",
-    "https://bob-mainnet.public.blastapi.io",
-  ],
-  bitlayer: [
-    "https://rpc.bitlayer.org",
-    "https://rpc.bitlayer-rpc.com",
-    "https://rpc.ankr.com/bitlayer",
-  ],
-};
-
-/**
- * Fetches a random RPC URL for the specified blockchain network.
- * Falls back to Lit.Actions.getRpcUrl if no predefined URLs are available.
- *
- * @param {string} chainId - Identifier for the blockchain network (any supported by Lit.Actions).
- * @returns {Promise<string>} - A randomly selected RPC URL.
- */
-export const getRandomRpcUrl = async (chainId: string) => {
-  let rpcUrls = RPC_URL_CONFIG[chainId];
-
-  if (!rpcUrls?.length) {
-    const fallbackUrl = await Lit.Actions.getRpcUrl({ chain: chainId });
-    rpcUrls = fallbackUrl ? [fallbackUrl] : [];
-  }
-
-  if (!rpcUrls.length) {
-    throw new Error(`No RPC URLs found for chainId ${chainId}`);
-  }
-
-  return rpcUrls[Math.floor(Math.random() * rpcUrls.length)];
-}
+const ERC721_AUTH_METHOD_TYPE = "ERC721_V0_30";
 
 /**
  * Checks if the current Lit Auth session signer is the ERC721 owner for the specified PKP.
@@ -56,7 +9,7 @@ export const getRandomRpcUrl = async (chainId: string) => {
  * 
  * @param pkpPermissionsContract - The PKP Tool Registry contract instance used to check ERC721-owner status.
  * @param pkpTokenId - The token ID of the PKP to check ERC721-owner status against.
- * @param chainId - chainId of ERC721
+ * @param chain - chain of ERC721
  * @param contractAddress - contract address of of ERC721
  * @param erc721TokenId - The ID of ERC721 token.
  * @returns A promise that resolves to true if the session signer is a ERC721-owner, false otherwise.
@@ -64,7 +17,8 @@ export const getRandomRpcUrl = async (chainId: string) => {
 export const checkLitAuthAddressIsErc721Owner = async (
   pkpPermissionsContract: any,
   pkpTokenId: string,
-  chainId: string,
+  rpcUrl: string,
+  chain: string,
   contractAddress: string,
   erc721TokenId: string,
 ) => {
@@ -74,9 +28,6 @@ export const checkLitAuthAddressIsErc721Owner = async (
   console.log(
     `Checking if Lit Auth address: ${sessionSigner} is a ERC721-owner for PKP ${pkpTokenId}...`
   );
-
-  // Randomly select an RPC URL from the available options
-  const rpcUrl = await getRandomRpcUrl(chainId);
 
   // Initialize ethers provider
   const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
@@ -108,7 +59,7 @@ export const checkLitAuthAddressIsErc721Owner = async (
 
   const authMethodId = ethers.utils.keccak256(
       ethers.utils.toUtf8Bytes(
-          `erc721:${chainId}:${contractAddress}:${erc721TokenId}`
+          `erc721:${chain}:${contractAddress}:${erc721TokenId}`
       )
   );  
 

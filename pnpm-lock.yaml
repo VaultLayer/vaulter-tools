@@ -376,6 +376,9 @@ importers:
       '@lit-protocol/aw-tool-uniswap-swap':
         specifier: workspace:*
         version: link:../aw-tool-uniswap-swap
+      '@lit-protocol/aw-tool-vl-call-contract':
+        specifier: workspace:*
+        version: link:../aw-tool-vl-call-contract
       '@lit-protocol/aw-tool-vl-sign-ecdsa':
         specifier: workspace:*
         version: link:../aw-tool-vl-sign-ecdsa
@@ -470,6 +473,31 @@ importers:
         specifier: ^2.7.0
         version: 2.7.0
 
+  packages/aw-tool-vl-call-contract:
+    dependencies:
+      '@lit-protocol/aw-tool':
+        specifier: workspace:*
+        version: link:../aw-tool
+      ethers:
+        specifier: ^5.7.2
+        version: 5.7.2(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      tslib:
+        specifier: ^2.8.1
+        version: 2.8.1
+      zod:
+        specifier: ^3.24.1
+        version: 3.24.2
+    devDependencies:
+      '@dotenvx/dotenvx':
+        specifier: ^1.31.3
+        version: 1.36.0
+      esbuild:
+        specifier: ^0.19.11
+        version: 0.19.12
+      node-fetch:
+        specifier: ^2.7.0
+        version: 2.7.0
+
   packages/aw-tool-vl-sign-ecdsa:
     dependencies:
       '@lit-protocol/aw-tool':
@@ -513,9 +541,15 @@ importers:
       '@dotenvx/dotenvx':
         specifier: ^1.31.3
         version: 1.36.0
+      '@noble/hashes':
+        specifier: ^1.7.1
+        version: 1.7.1
       '@noble/secp256k1':
         specifier: ^2.2.3
         version: 2.2.3
+      '@scure/btc-signer':
+        specifier: ^1.7.0
+        version: 1.7.0
       '@types/node-fetch':
         specifier: ^2.6.12
         version: 2.6.12
@@ -1838,6 +1872,12 @@ packages:
 
   '@rushstack/ts-command-line@4.23.5':
     resolution: {integrity: sha512-jg70HfoK44KfSP3MTiL5rxsZH7X1ktX3cZs9Sl8eDu1/LxJSbPsh0MOFRC710lIuYYSgxWjI5AjbCBAl7u3RxA==}
+
+  '@scure/base@1.2.4':
+    resolution: {integrity: sha512-5Yy9czTO47mqz+/J8GM6GIId4umdCk1wc1q8rKERQulIoc8VP9pzDcghv10Tl2E7R96ZUx/PhND3ESYUQX8NuQ==}
+
+  '@scure/btc-signer@1.7.0':
+    resolution: {integrity: sha512-GqwwBp05GLTJQ1Ja6am64GhDSFqKJrFbavMt/UZF4pNn/gXbZUcuWjJA4g7qtOudW1MGRYkIO5JsPWi6JmSoQw==}
 
   '@sinclair/typebox@0.27.8':
     resolution: {integrity: sha512-+Fj43pSMwJs4KRrH/938Uf+uAELIgVBmQzg/q1YG10djyfA3TnrU8N8XzqCh/okZdszqBQTZf96idMfE5lnwTA==}
@@ -4027,6 +4067,9 @@ packages:
   methods@1.1.2:
     resolution: {integrity: sha512-iclAHeNqNm68zFtnZ0e+1L2yUIdvzNoauKU4WBA3VvH/vPFieF7qfRlwUZU+DA9P9bPXIS90ulxoUoCH23sV2w==}
     engines: {node: '>= 0.6'}
+
+  micro-packed@0.7.2:
+    resolution: {integrity: sha512-HJ/u8+tMzgrJVAl6P/4l8KGjJSA3SCZaRb1m4wpbovNScCSmVOGUYbkkcoPPcknCHWPpRAdjy+yqXqyQWf+k8g==}
 
   micromatch@4.0.8:
     resolution: {integrity: sha512-PXwfBhYu0hBCPw8Dn0E+WDYb7af3dSLVWKi3HGv84IdF4TyFoC0ysxFd0Goxw7nSv4T/PzEJQxsYsEiFCKo2BA==}
@@ -7598,6 +7641,15 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
+  '@scure/base@1.2.4': {}
+
+  '@scure/btc-signer@1.7.0':
+    dependencies:
+      '@noble/curves': 1.8.1
+      '@noble/hashes': 1.7.1
+      '@scure/base': 1.2.4
+      micro-packed: 0.7.2
+
   '@sinclair/typebox@0.27.8': {}
 
   '@sinonjs/commons@3.0.1':
@@ -10489,6 +10541,10 @@ snapshots:
   merge2@1.4.1: {}
 
   methods@1.1.2: {}
+
+  micro-packed@0.7.2:
+    dependencies:
+      '@scure/base': 1.2.4
 
   micromatch@4.0.8:
     dependencies:

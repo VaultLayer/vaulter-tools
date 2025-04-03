@@ -40,3 +40,4 @@ export * from './network-config';
 export * from './access-control-conditions';
 export * from './get-pkp-permissions-contract';
 export * from './check-lit-auth-address-is-erc721-owner';
+export * from './get-rpc-url';

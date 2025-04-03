@@ -50,6 +50,9 @@
     },
     {
       "path": "./packages/aw-tool-vl-sign-psbt"
+    },
+    {
+      "path": "./packages/aw-tool-vl-call-contract"
     }
   ]
 }

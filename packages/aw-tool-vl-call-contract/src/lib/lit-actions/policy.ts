@@ -15,6 +15,7 @@ declare global {
     functionName: string;
     functionArgs: any[];
     value?: string;
+    chain: string; // New chain parameter
   };
 }
 
@@ -36,17 +37,19 @@ declare global {
     );
   }
 
+  // Request allowedChains along with the other policy parameters
   const policyParameters = await getPolicyParameters(
     pkpToolRegistryContract,
     pkpTokenId,
     parentToolIpfsCid,
     delegateeAddress,
-    ['maxAmount', 'allowedContracts', 'allowedFunctions']
+    ['maxAmount', 'allowedContracts', 'allowedFunctions', 'allowedChains']
   );
 
   let maxAmount: any;
   let allowedContracts: string[] = [];
   let allowedFunctions: string[] = [];
+  let allowedChains: string[] = []; // New allowedChains variable
 
   console.log(`Retrieved policy parameters: ${JSON.stringify(policyParameters)}`);
 
@@ -68,6 +71,10 @@ declare global {
         allowedFunctions = JSON.parse(value);
         console.log(`Formatted allowedFunctions: ${allowedFunctions.join(', ')}`);
         break;
+      case 'allowedChains':
+        allowedChains = JSON.parse(value);
+        console.log(`Formatted allowedChains: ${allowedChains.join(', ')}`);
+        break;
     }
   }
 
@@ -88,6 +95,17 @@ declare global {
     if (!allowedFunctions.includes(contractInfo.functionName)) {
       throw new Error(
         `Function ${contractInfo.functionName} not allowed. Allowed functions: ${allowedFunctions.join(', ')}`
+      );
+    }
+  }
+
+  // New check: ensure the provided chain is allowed
+  if (allowedChains.length > 0) {
+    console.log(`Checking if ${contractInfo.chain} is an allowed chain...`);
+
+    if (!allowedChains.includes(contractInfo.chain)) {
+      throw new Error(
+        `Chain ${contractInfo.chain} not allowed. Allowed chains: ${allowedChains.join(', ')}`
       );
     }
   }

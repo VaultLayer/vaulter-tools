@@ -12,6 +12,7 @@ import { IPFS_CIDS } from './ipfs';
 interface VlCallContractParameters {
   pkpEthAddress: string;
   rpcUrl: string;
+  chain: string;
   chainId: string;
   contractAddress: string;
   functionAbi: string;
@@ -25,6 +26,7 @@ const VlCallContractSchema = z.object({
     .string()
     .regex(/^0x[a-fA-F0-9]{40}$/, 'Must be a valid Ethereum address'),
   rpcUrl: z.string().url().startsWith('https://'),
+  chain: z.string().min(1),
   chainId: z.string().regex(/^\d+$/, 'Must be a valid chain ID'),
   contractAddress: z
     .string()
@@ -39,6 +41,7 @@ const VlCallContractDescriptions = {
   pkpEthAddress:
     'The Ethereum address of the PKP that will sign and send the transaction.',
   rpcUrl: 'The RPC endpoint of the blockchain network to connect to.',
+  chain: 'The chain name of the blockchain network.',
   chainId: 'The chain ID of the blockchain network.',
   contractAddress: 'The contract address to call.',
   functionAbi: 'The ABI fragment of the contract function.',

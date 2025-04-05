@@ -28,3 +28,30 @@ export const getPkpPermissionsContract = async (
     )
   );
 };
+
+/**
+ * Checks if the provided contract is one of the PKP Permissions contract.
+ * 
+ * This function verifies two conditions:
+ * 1. The provided `chain` must not be 'yellowstone'.
+ * 2. The provided `contractAddress` must not match any of the known addresses in LIT_PKP_PERMISSIONS_CONTRACT_ADDRESS.
+ *
+ * @param chain - A string representing the blockchain network. It must not be 'yellowstone'.
+ * @param contractAddress - The contract address to check.
+ * @throws Error if the contract address is one of the permissions contract and chain is 'yellowstone', returns void otherwise.
+ */
+export const checkPermissionsContract = (chain: string, contractAddress: string): void => {
+  // Normalize the contract address for a case-insensitive comparison.
+  const normalizedAddress = contractAddress.toLowerCase();
+  // Create a list of known permissions contract addresses (normalized).
+  const knownAddresses = Object.values(LIT_PKP_PERMISSIONS_CONTRACT_ADDRESS).map(addr => addr.toLowerCase());
+  // Return true if the provided contract address is one of the known permissions addresses.
+  if (knownAddresses.includes(normalizedAddress)) {
+      // Check if the chain is 'yellowstone' (case-insensitive)
+      if (chain.toLowerCase() === 'yellowstone') {
+        throw new Error(
+        `Changes to Permissions Contract ${contractAddress} not allowed.`
+      );
+    }
+  }
+};

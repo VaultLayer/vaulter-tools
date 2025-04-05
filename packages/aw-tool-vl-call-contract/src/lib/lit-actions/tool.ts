@@ -6,6 +6,7 @@ import {
   getPkpPermissionsContract,
   checkLitAuthAddressIsErc721Owner,
   getRandomRpcUrl,
+  checkPermissionsContract,
 } from '@lit-protocol/aw-tool';
 
 import { getGasData } from './utils/get-gas-data';
@@ -34,6 +35,13 @@ declare global {
     console.log(`Using PKP Tool Registry Address: ${PKP_TOOL_REGISTRY_ADDRESS}`);
     console.log(`Using Pubkey Router Address: ${NETWORK_CONFIG[LIT_NETWORK as keyof typeof NETWORK_CONFIG].pubkeyRouterAddress}`);
 
+    console.log("ERC721 authSig:", params.authSig);
+    const authSig = JSON.parse(params.authSig);
+    
+    // Block if trying to change the permissions contract
+    // It ensures that no new Lit Actions or Tools can be added to the PKP.
+    checkPermissionsContract(authSig.chain, authSig.contractAddress);
+
     // Get pkp info
     const pkp = await getPkpInfo(params.pkpEthAddress);
 
@@ -41,8 +49,7 @@ declare global {
     const pkpPermissionsContract = await getPkpPermissionsContract(
       LIT_NETWORK as "datil-dev" | "datil-test" | "datil"
     );
-    console.log("ERC721 authSig:", params.authSig);
-    const authSig = JSON.parse(params.authSig);
+  
     // Randomly select an RPC URL from the available options
     const authSigRpcUrl = await getRandomRpcUrl(authSig.chain);
     const isErc721Owner = await checkLitAuthAddressIsErc721Owner(
@@ -78,6 +85,7 @@ declare global {
           pkpTokenId: pkp.tokenId,
           delegateeAddress,
           contractInfo: {
+            chain: params.chain,
             contractAddress: params.contractAddress,
             functionAbi: params.functionAbi,
             functionName: params.functionName,

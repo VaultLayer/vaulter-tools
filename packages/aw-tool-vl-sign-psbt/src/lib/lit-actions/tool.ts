@@ -8,7 +8,7 @@ import {
   getRandomRpcUrl
 } from '@lit-protocol/aw-tool';
 
-import { getBtcPubkey, getBtcSignature, pushTx } from './utils/';
+import { getBtcPubkey, getBtcSignature, pushTx, parseCLTVScript, finalCLTVScripts } from './utils/';
 
 import * as bitcoin from 'bitcoinjs-lib';
 
@@ -19,6 +19,7 @@ declare global {
     psbtBase64: string;
     authSig: string;
     btcNetwork: "livenet" | "testnet";
+    isRedeemTx: boolean;
   };
 }
 
@@ -100,7 +101,34 @@ declare global {
     // Derive Bitcoin pubKey fom pkp.publicKey
     const btcPubKey = getBtcPubkey(pkp.publicKey);
     
+    const currentUnixTime = Math.floor(Date.now() / 1000);
     for (let i = 0; i < psbt.inputCount; i++) {
+      // Check if the input is timelocked (Bitcoin Staked UTXO)
+      // If the input is a CLTV script, check if the lock time has passed
+      if (params.isRedeemTx) {
+        const input = psbt.data.inputs[i];
+        const script = input.redeemScript || input.witnessScript;
+        if (!script) {
+          throw new Error(`Missing redeem or witness script for input ${i}`);
+        }
+    
+        const { options } = parseCLTVScript({
+          cltvScript: script,
+          witness: !!input.witnessScript,
+        });
+    
+        if (options.lockTime > currentUnixTime) {
+          throw new Error(
+            `Input ${i} is timelocked until ${new Date(
+              options.lockTime * 1000
+            ).toISOString()}, current time is ${new Date(
+              currentUnixTime * 1000
+            ).toISOString()}`
+          );
+        }
+      }
+      
+      // Sign the input
       await psbt.signInputAsync(i, {
         publicKey: btcPubKey,
         sign: (hash: Buffer): Promise<Buffer> => {
@@ -116,11 +144,16 @@ declare global {
           });
         },
       });
+
+      // Finalize
+      if (params.isRedeemTx) {
+        psbt.finalizeInput(i, finalCLTVScripts);
+      } else {
+        psbt.finalizeInput(i);
+      }
     }
-    
-    psbt.finalizeAllInputs();
+    // Extract transaction
     const txHex = psbt.extractTransaction().toHex();
-    //console.log(`Signed Tx: ${txHex}`);
 
     // RunOnce
     let txId = await Lit.Actions.runOnce({ waitForResponse: true, name: "txnSender" }, async () => {
@@ -130,7 +163,7 @@ declare global {
 
     Lit.Actions.setResponse({
       response: JSON.stringify({
-        response: txId,
+        txHash: txId,
         status: 'success',
       }),
     });

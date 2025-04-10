@@ -4,13 +4,13 @@
   "include": [],
   "references": [
     {
+      "path": "../aw-tool-vl-coin-transfer"
+    },
+    {
       "path": "../aw-tool-vl-call-contract"
     },
     {
       "path": "../aw-tool-vl-sign-psbt"
-    },
-    {
-      "path": "../aw-tool-vl-sign-ecdsa"
     },
     {
       "path": "../aw-tool-uniswap-swap"

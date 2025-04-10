@@ -1,6 +1,6 @@
 {
-  "name": "@lit-protocol/aw-tool-vl-sign-ecdsa",
-  "version": "0.1.0-1",
+  "name": "@lit-protocol/aw-tool-vl-coin-transfer",
+  "version": "0.1.0-23",
   "publishConfig": {
     "access": "public"
   },
@@ -24,7 +24,7 @@
     "!**/*.tsbuildinfo"
   ],
   "nx": {
-    "sourceRoot": "packages/aw-tool-vl-sign-ecdsa/src",
+    "sourceRoot": "packages/aw-tool-vl-coin-transfer/src",
     "projectType": "library",
     "targets": {
       "build": {
@@ -33,11 +33,11 @@
           "{options.outputPath}"
         ],
         "options": {
-          "outputPath": "packages/aw-tool-vl-sign-ecdsa/dist",
-          "main": "packages/aw-tool-vl-sign-ecdsa/src/index.ts",
-          "tsConfig": "packages/aw-tool-vl-sign-ecdsa/tsconfig.lib.json",
+          "outputPath": "packages/aw-tool-vl-coin-transfer/dist",
+          "main": "packages/aw-tool-vl-coin-transfer/src/index.ts",
+          "tsConfig": "packages/aw-tool-vl-coin-transfer/tsconfig.lib.json",
           "assets": [
-            "packages/aw-tool-vl-sign-ecdsa/*.md"
+            "packages/aw-tool-vl-coin-transfer/*.md"
           ]
         }
       },
@@ -50,11 +50,11 @@
           "commands": [
             "node tools/scripts/build-lit-action.js"
           ],
-          "cwd": "packages/aw-tool-vl-sign-ecdsa",
+          "cwd": "packages/aw-tool-vl-coin-transfer",
           "parallel": false
         },
         "outputs": [
-          "{workspaceRoot}/packages/aw-tool-vl-sign-ecdsa/dist/deployed-lit-action.js"
+          "{workspaceRoot}/packages/aw-tool-vl-coin-transfer/dist/deployed-lit-action.js"
         ]
       },
       "deploy": {
@@ -66,7 +66,7 @@
           "commands": [
             "node tools/scripts/deploy-lit-action.js"
           ],
-          "cwd": "packages/aw-tool-vl-sign-ecdsa"
+          "cwd": "packages/aw-tool-vl-coin-transfer"
         }
       },
       "publish": {
@@ -79,6 +79,6 @@
         }
       }
     },
-    "name": "aw-tool-vl-sign-ecdsa"
+    "name": "aw-tool-vl-coin-transfer"
   }
 }

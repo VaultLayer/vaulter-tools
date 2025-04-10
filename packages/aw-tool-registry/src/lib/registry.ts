@@ -5,9 +5,9 @@ import { SignEcdsa } from '@lit-protocol/aw-tool-sign-ecdsa';
 import { SignEddsa } from '@lit-protocol/aw-tool-sign-eddsa';
 import { JupiterSwap } from '@lit-protocol/aw-tool-jupiter-swap';
 import { Enso } from '@lit-protocol/aw-tool-enso';
-import { VlSignEcdsa } from '@lit-protocol/aw-tool-vl-sign-ecdsa';
 import { VlSignPsbt } from '@lit-protocol/aw-tool-vl-sign-psbt';
 import { VlCallContract } from '@lit-protocol/aw-tool-vl-call-contract';
+import { VlCoinTransfer } from '@lit-protocol/aw-tool-vl-coin-transfer';
 
 /**
  * Represents the Lit network environment.
@@ -131,6 +131,6 @@ registerTool('SignEcdsa', SignEcdsa);
 registerTool('SignEddsa', SignEddsa);
 registerTool('JupiterSwap', JupiterSwap);
 registerTool('Enso', Enso);
-registerTool('VlSignEcdsa', VlSignEcdsa);
 registerTool('VlSignPsbt', VlSignPsbt);
 registerTool('VlCallContract', VlCallContract);
+registerTool('VlCoinTransfer', VlCoinTransfer);

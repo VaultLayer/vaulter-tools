@@ -20,6 +20,7 @@ declare global {
     psbtBase64: string;
     authSig: string;
     btcNetwork: string;
+    isRedeemTx: boolean;
   };
 }
 

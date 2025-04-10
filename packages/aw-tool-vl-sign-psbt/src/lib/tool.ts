@@ -21,6 +21,7 @@ export interface VlSignPsbtLitActionParameters {
   psbtBase64: string;
   authSig: string;
   btcNetwork: string;
+  isRedeemTx?: boolean;
 }
 
 /**
@@ -36,6 +37,7 @@ const VlSignPsbtLitActionSchema = z.object({
   psbtBase64: z.string(),
   authSig: z.string(),
   btcNetwork: z.string(),
+  isRedeemTx: z.boolean().optional(),
 });
 
 /**
@@ -47,7 +49,9 @@ const VlSignPsbtLitActionParameterDescriptions = {
     'The Ethereum address of the PKP that will be used to perform the action.',
   psbtBase64: 'The Bitcoin PSBT to sign',
   authSig: '',
-  btcNetwork: 'The Bitcoin network: testnet or livenet'
+  btcNetwork: 'The Bitcoin network: testnet or livenet',
+  isRedeemTx:
+    'Indicates whether the transaction is a redeem sktaed btc transaction. Optional.',
 } as const;
 
 /**

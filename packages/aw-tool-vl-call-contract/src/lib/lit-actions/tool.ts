@@ -40,7 +40,7 @@ declare global {
     
     // Block if trying to change the permissions contract
     // It ensures that no new Lit Actions or Tools can be added to the PKP.
-    checkPermissionsContract(authSig.chain, authSig.contractAddress);
+    checkPermissionsContract(params.chain, params.contractAddress);
 
     // Get pkp info
     const pkp = await getPkpInfo(params.pkpEthAddress);
@@ -61,6 +61,13 @@ declare global {
       authSig.erc721TokenId,
     );
     if (!isErc721Owner) {
+      // Block if trying to change the ToolRegistry contract
+      // It ensures that the delegatees cannot make changes to the Tools or Policies for this PKP.
+      if (params.chain.toLowerCase() === 'yellowstone' && PKP_TOOL_REGISTRY_ADDRESS.toLowerCase() === params.contractAddress.toLowerCase()) {
+        throw new Error(
+        `Changes to ToolRegistry Contract ${params.contractAddress} not allowed.`
+        );
+      }
       const delegateeAddress = ethers.utils.getAddress(LitAuth.authSigAddress);
       const toolIpfsCid = LitAuth.actionIpfsIds[0];
       const pkpToolRegistryContract = await getPkpToolRegistryContract(PKP_TOOL_REGISTRY_ADDRESS);    

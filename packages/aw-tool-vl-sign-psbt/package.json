@@ -19,6 +19,7 @@
     "@noble/hashes": "^1.7.1",
     "buffer": "^6.0.3",
     "bip66": "^2.0.0",
+    "bip174": "^2.1.1",
     "@types/node-fetch": "^2.6.12"
   },
   "type": "commonjs",

@@ -1,0 +1,1 @@
+export { VlDecrypt } from './lib/tool';

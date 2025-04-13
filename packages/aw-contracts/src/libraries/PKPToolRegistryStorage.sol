@@ -29,10 +29,10 @@ library PKPToolRegistryStorage {
     /// @notice Represents a delegatee with their associated PKPs and permissions
     /// @dev Tracks both delegated PKPs and tool permissions per PKP
     struct Delegatee {
-        /// @notice Set of PKP token IDs this delegatee has been granted access to
-        EnumerableSet.UintSet delegatedPkps;
-        /// @notice Maps PKP token IDs to the set of tool CIDs (hashed) the delegatee can use
-        mapping(uint256 => EnumerableSet.Bytes32Set) permittedToolsForPkp;
+        /// @notice Set of PKP Addresses this delegatee has been granted access to
+        EnumerableSet.AddressSet delegatedPkps;
+        /// @notice Maps PKP Addresses to the set of tool CIDs (hashed) the delegatee can use
+        mapping(address => EnumerableSet.Bytes32Set) permittedToolsForPkp;
     }
 
     /// @notice Stores all information about a single tool for a PKP
@@ -41,7 +41,7 @@ library PKPToolRegistryStorage {
         /// @notice Whether this tool is currently enabled
         bool enabled;
         /// @notice The default policy that applies when no delegatee-specific policy exists
-        mapping(uint256 => Policy) blanketPolicy; // Use mapping for future extensibility
+        mapping(address => Policy) blanketPolicy; // Use mapping for future extensibility
         /// @notice Set of delegatees that have custom policies for this tool
         EnumerableSet.AddressSet delegateesWithCustomPolicy;
         /// @notice Maps delegatee addresses to their custom policies
@@ -64,11 +64,8 @@ library PKPToolRegistryStorage {
     /// @notice Main storage layout for the entire system
     /// @dev Uses diamond storage pattern for upgradeable contracts
     struct Layout {
-        /// @notice Address of the PKP NFT contract for ownership verification
-        address pkpNftContract;
-
-        /// @notice Maps PKP token IDs to their complete tool and policy data
-        mapping(uint256 => PKPData) pkpStore;
+        /// @notice Maps PKP Addresses to their complete tool and policy data
+        mapping(address => PKPData) pkpStore;
 
         /// @notice Maps delegatee addresses to their complete delegation data
         mapping(address => Delegatee) delegatees;

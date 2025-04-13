@@ -12,12 +12,12 @@ library LibPKPToolRegistryToolFacet {
     error ToolAlreadyRegistered(string toolIpfsCid);
     error ArrayLengthMismatch();
 
-    event ToolsRegistered(uint256 indexed pkpTokenId, bool enabled, string[] toolIpfsCids);
-    event ToolsRemoved(uint256 indexed pkpTokenId, string[] toolIpfsCids);
-    event ToolsEnabled(uint256 indexed pkpTokenId, string[] toolIpfsCids);
-    event ToolsDisabled(uint256 indexed pkpTokenId, string[] toolIpfsCids);
-    event ToolsPermitted(uint256 indexed pkpTokenId, string[] toolIpfsCids, address[] delegatees);
-    event ToolsUnpermitted(uint256 indexed pkpTokenId, string[] toolIpfsCids, address[] delegatees);
+    event ToolsRegistered(address indexed pkpEthAddress, bool enabled, string[] toolIpfsCids);
+    event ToolsRemoved(address indexed pkpEthAddress, string[] toolIpfsCids);
+    event ToolsEnabled(address indexed pkpEthAddress, string[] toolIpfsCids);
+    event ToolsDisabled(address indexed pkpEthAddress, string[] toolIpfsCids);
+    event ToolsPermitted(address indexed pkpEthAddress, string[] toolIpfsCids, address[] delegatees);
+    event ToolsUnpermitted(address indexed pkpEthAddress, string[] toolIpfsCids, address[] delegatees);
 }
 
 /// @title PKP Tool Policy Tool Management Facet
@@ -58,17 +58,17 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
 
     /// @notice Check if a tool is registered and enabled for a PKP
     /// @dev A tool must be both registered and enabled to be usable
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCid The IPFS CID of the tool to check
     /// @return isRegistered True if the tool is registered, false otherwise
     /// @return isEnabled True if the tool is enabled, false otherwise
-    function isToolRegistered(uint256 pkpTokenId, string calldata toolIpfsCid) 
+    function isToolRegistered(address pkpEthAddress, string calldata toolIpfsCid) 
         external 
         view 
         returns (bool isRegistered, bool isEnabled) 
     {
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
         bytes32 toolCidHash = keccak256(bytes(toolIpfsCid));
         
         // Check if tool exists in the set
@@ -80,13 +80,13 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
 
     /// @notice Check if a tool is permitted and enabled for a specific delegatee
     /// @dev A tool must be registered, enabled, and the delegatee must have permission to use it
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCid The IPFS CID of the tool to check
     /// @param delegatee The address of the delegatee to check
     /// @return isPermitted True if the tool is permitted for the delegatee, false otherwise
     /// @return isEnabled True if the tool is enabled, false otherwise
     function isToolPermittedForDelegatee(
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string calldata toolIpfsCid,
         address delegatee
     ) external view returns (bool isPermitted, bool isEnabled) {
@@ -94,7 +94,7 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
         if (bytes(toolIpfsCid).length == 0) revert LibPKPToolRegistryToolFacet.EmptyIPFSCID();
 
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
         bytes32 toolCidHash = keccak256(bytes(toolIpfsCid));
 
         // Check if tool exists
@@ -108,23 +108,23 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
 
         // Check if delegatee has permission
         PKPToolRegistryStorage.Delegatee storage delegateeData = l.delegatees[delegatee];
-        isPermitted = delegateeData.permittedToolsForPkp[pkpTokenId].contains(toolCidHash);
+        isPermitted = delegateeData.permittedToolsForPkp[pkpEthAddress].contains(toolCidHash);
 
         return (isPermitted, isEnabled);
     }
 
     /// @notice Get specific registered tools for a PKP token
     /// @dev Returns an array of ToolInfo structs containing tool IPFS CIDs and their enabled state
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCids An array of IPFS CIDs of the tools to retrieve
     /// @return toolsInfo Array of ToolInfo structs containing tool details
-    function getRegisteredTools(uint256 pkpTokenId, string[] calldata toolIpfsCids)
+    function getRegisteredTools(address pkpEthAddress, string[] calldata toolIpfsCids)
         external
         view
         returns (ToolInfo[] memory toolsInfo)
     {
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
         
         uint256 length = toolIpfsCids.length;
         toolsInfo = new ToolInfo[](length);
@@ -149,15 +149,15 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
 
     /// @notice Get all registered tools for a PKP token
     /// @dev Returns an array of ToolInfo structs containing tool IPFS CIDs and their enabled state
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @return toolsInfo Array of ToolInfo structs
-    function getAllRegisteredTools(uint256 pkpTokenId)
+    function getAllRegisteredTools(address pkpEthAddress)
         public
         view
         returns (ToolInfo[] memory toolsInfo)
     {
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
         
         uint256 length = pkpData.toolCids.length();
         toolsInfo = new ToolInfo[](length);
@@ -174,16 +174,16 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
 
     /// @notice Get registered tools and their delegatees for a PKP token
     /// @dev Returns an array of ToolInfoWithDelegateesAndPolicies structs containing tool IPFS CIDs, their enabled state, and delegatees with their policies
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCids The array of IPFS CIDs of the tools to retrieve
     /// @return toolsInfo Array of ToolInfoWithDelegateesAndPolicies structs containing tool and delegatee details
-    function getRegisteredToolsAndDelegatees(uint256 pkpTokenId, string[] calldata toolIpfsCids)
+    function getRegisteredToolsAndDelegatees(address pkpEthAddress, string[] calldata toolIpfsCids)
         external
         view
         returns (ToolInfoWithDelegateesAndPolicies[] memory toolsInfo)
     {
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
         
         uint256 length = toolIpfsCids.length;
         toolsInfo = new ToolInfoWithDelegateesAndPolicies[](length);
@@ -225,15 +225,15 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
 
     /// @notice Get all registered tools and their policies for a PKP token
     /// @dev Returns a comprehensive view of all tools, policies, and delegatees
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @return toolsInfo Array of ToolPolicyInfo structs containing tool and policy details
-    function getAllRegisteredToolsAndDelegatees(uint256 pkpTokenId)
+    function getAllRegisteredToolsAndDelegatees(address pkpEthAddress)
         external
         view
         returns (ToolInfoWithDelegateesAndPolicies[] memory toolsInfo)
     {
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
 
         uint256 toolsLength = pkpData.toolCids.length();
         toolsInfo = new ToolInfoWithDelegateesAndPolicies[](toolsLength);
@@ -270,15 +270,15 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
     }
 
     /// @notice Get all tools that have at least one policy set
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @return toolsInfo Array of ToolInfoWithDelegatees structs containing tool and policy details
-    function getToolsWithPolicy(uint256 pkpTokenId)
+    function getToolsWithPolicy(address pkpEthAddress)
         external
         view
         returns (ToolInfoWithDelegateesAndPolicies[] memory toolsInfo)
     {
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
         uint256 toolsLength = pkpData.toolCids.length();
         
         // Count tools with policies first
@@ -328,15 +328,15 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
     }
 
     /// @notice Get all tools that have no policies set
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @return toolsWithoutPolicy Array of ToolInfoWithDelegatees structs for tools that have no policies
-    function getToolsWithoutPolicy(uint256 pkpTokenId)
+    function getToolsWithoutPolicy(address pkpEthAddress)
         external
         view
         returns (ToolInfoWithDelegatees[] memory toolsWithoutPolicy)
     {
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
         uint256 toolsLength = pkpData.toolCids.length();
         
         // Count tools without policies first
@@ -370,10 +370,10 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
     }
 
     /// @notice Get all tools that are permitted for a specific delegatee
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param delegatee The address of the delegatee
     /// @return permittedTools Array of ToolInfoWithDelegateePolicy structs for tools that are permitted for the delegatee
-    function getPermittedToolsForDelegatee(uint256 pkpTokenId, address delegatee)
+    function getPermittedToolsForDelegatee(address pkpEthAddress, address delegatee)
         external
         view
         returns (ToolInfoWithDelegateePolicy[] memory permittedTools)
@@ -381,7 +381,7 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
         if (delegatee == address(0)) revert LibPKPToolRegistryToolFacet.InvalidDelegatee();
 
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
         PKPToolRegistryStorage.Delegatee storage delegateeData = l.delegatees[delegatee];
 
         // Get all permitted tools for this delegatee
@@ -391,7 +391,7 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
         // Collect all permitted tool hashes in a single pass
         for (uint256 i = 0; i < pkpData.toolCids.length();) {
             bytes32 toolCidHash = pkpData.toolCids.at(i);
-            if (delegateeData.permittedToolsForPkp[pkpTokenId].contains(toolCidHash)) {
+            if (delegateeData.permittedToolsForPkp[pkpEthAddress].contains(toolCidHash)) {
                 permittedToolHashes[permittedCount] = toolCidHash;
                 unchecked { ++permittedCount; }
             }
@@ -448,19 +448,19 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
 
     /// @notice Register tools for a PKP
     /// @dev Only callable by PKP owner. For single tool operations, pass an array with one element
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCids Array of tool IPFS CIDs to register
     /// @custom:throws EmptyIPFSCID if toolIpfsCids array is empty or any CID is empty
     /// @custom:throws NotPKPOwner if caller is not the PKP owner
     function registerTools(
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string[] calldata toolIpfsCids,
         bool enabled
-    ) external onlyPKPOwner(pkpTokenId) {
+    ) external onlyPKPOwner(pkpEthAddress) {
         if (toolIpfsCids.length == 0) revert LibPKPToolRegistryToolFacet.EmptyIPFSCID();
 
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
 
         for (uint256 i = 0; i < toolIpfsCids.length;) {
             string memory toolIpfsCid = toolIpfsCids[i];
@@ -481,24 +481,24 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
             unchecked { ++i; }
         }
 
-        emit LibPKPToolRegistryToolFacet.ToolsRegistered(pkpTokenId, enabled, toolIpfsCids);
+        emit LibPKPToolRegistryToolFacet.ToolsRegistered(pkpEthAddress, enabled, toolIpfsCids);
     }
 
     /// @notice Remove tools from a PKP
     /// @dev Only callable by PKP owner. Removes all policies and delegatee permissions for the tools
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCids Array of tool IPFS CIDs to remove
     /// @custom:throws EmptyIPFSCID if toolIpfsCids array is empty or any CID is empty
     /// @custom:throws ToolNotFound if any tool is not registered
     /// @custom:throws NotPKPOwner if caller is not the PKP owner
     function removeTools(
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string[] calldata toolIpfsCids
-    ) external onlyPKPOwner(pkpTokenId) {
+    ) external onlyPKPOwner(pkpEthAddress) {
         if (toolIpfsCids.length == 0) revert LibPKPToolRegistryToolFacet.EmptyIPFSCID();
 
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
 
         for (uint256 i = 0; i < toolIpfsCids.length;) {
             string memory toolIpfsCid = toolIpfsCids[i];
@@ -543,7 +543,7 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
                 }
 
                 // Remove the tool from permitted tools
-                delegateeData.permittedToolsForPkp[pkpTokenId].remove(toolCidHash);
+                delegateeData.permittedToolsForPkp[pkpEthAddress].remove(toolCidHash);
                 unchecked { ++j; }
             }
 
@@ -554,24 +554,24 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
             unchecked { ++i; }
         }
 
-        emit LibPKPToolRegistryToolFacet.ToolsRemoved(pkpTokenId, toolIpfsCids);
+        emit LibPKPToolRegistryToolFacet.ToolsRemoved(pkpEthAddress, toolIpfsCids);
     }
 
     /// @notice Enable tools for a PKP
     /// @dev Only callable by PKP owner. For single tool operations, pass an array with one element
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCids Array of tool IPFS CIDs to enable
     /// @custom:throws EmptyIPFSCID if toolIpfsCids array is empty or any CID is empty
     /// @custom:throws ToolNotFound if any tool is not registered
     /// @custom:throws NotPKPOwner if caller is not the PKP owner
     function enableTools(
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string[] calldata toolIpfsCids
-    ) external onlyPKPOwner(pkpTokenId) {
+    ) external onlyPKPOwner(pkpEthAddress) {
         if (toolIpfsCids.length == 0) revert LibPKPToolRegistryToolFacet.EmptyIPFSCID();
 
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
 
         for (uint256 i = 0; i < toolIpfsCids.length;) {
             string memory toolIpfsCid = toolIpfsCids[i];
@@ -590,24 +590,24 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
             unchecked { ++i; }
         }
 
-        emit LibPKPToolRegistryToolFacet.ToolsEnabled(pkpTokenId, toolIpfsCids);
+        emit LibPKPToolRegistryToolFacet.ToolsEnabled(pkpEthAddress, toolIpfsCids);
     }
 
     /// @notice Disable tools for a PKP
     /// @dev Only callable by PKP owner. For single tool operations, pass an array with one element
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCids Array of tool IPFS CIDs to disable
     /// @custom:throws EmptyIPFSCID if toolIpfsCids array is empty or any CID is empty
     /// @custom:throws ToolNotFound if any tool is not registered
     /// @custom:throws NotPKPOwner if caller is not the PKP owner
     function disableTools(
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string[] calldata toolIpfsCids
-    ) external onlyPKPOwner(pkpTokenId) {
+    ) external onlyPKPOwner(pkpEthAddress) {
         if (toolIpfsCids.length == 0) revert LibPKPToolRegistryToolFacet.EmptyIPFSCID();
 
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
 
         for (uint256 i = 0; i < toolIpfsCids.length;) {
             string memory toolIpfsCid = toolIpfsCids[i];
@@ -626,12 +626,12 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
             unchecked { ++i; }
         }
 
-        emit LibPKPToolRegistryToolFacet.ToolsDisabled(pkpTokenId, toolIpfsCids);
+        emit LibPKPToolRegistryToolFacet.ToolsDisabled(pkpEthAddress, toolIpfsCids);
     }
 
     /// @notice Grant tool permissions to delegatees
     /// @dev Only callable by PKP owner. For single tool/delegatee operations, pass arrays with one element
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCids The array of IPFS CIDs of the tools to permit
     /// @param delegatees The array of delegatee addresses to grant permissions to
     /// @custom:throws ArrayLengthMismatch if array lengths don't match
@@ -640,14 +640,14 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
     /// @custom:throws EmptyIPFSCID if any tool CID is empty
     /// @custom:throws ToolNotFound if any tool is not registered or enabled
     function permitToolsForDelegatees(
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string[] calldata toolIpfsCids,
         address[] calldata delegatees
-    ) external onlyPKPOwner(pkpTokenId) {
+    ) external onlyPKPOwner(pkpEthAddress) {
         if (toolIpfsCids.length != delegatees.length) revert LibPKPToolRegistryToolFacet.ArrayLengthMismatch();
 
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
 
         for (uint256 i = 0; i < toolIpfsCids.length;) {
             string calldata toolIpfsCid = toolIpfsCids[i];
@@ -663,17 +663,17 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
 
             // Add tool to delegatee's permitted tools
             PKPToolRegistryStorage.Delegatee storage delegateeData = l.delegatees[delegatee];
-            delegateeData.permittedToolsForPkp[pkpTokenId].add(toolCidHash);
+            delegateeData.permittedToolsForPkp[pkpEthAddress].add(toolCidHash);
 
             unchecked { ++i; }
         }
 
-        emit LibPKPToolRegistryToolFacet.ToolsPermitted(pkpTokenId, toolIpfsCids, delegatees);
+        emit LibPKPToolRegistryToolFacet.ToolsPermitted(pkpEthAddress, toolIpfsCids, delegatees);
     }
 
     /// @notice Remove tool permissions from delegatees
     /// @dev Only callable by PKP owner. For single tool/delegatee operations, pass arrays with one element
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCids The array of IPFS CIDs of the tools to unpermit
     /// @param delegatees The array of delegatee addresses to remove permissions from
     /// @custom:throws ArrayLengthMismatch if array lengths don't match
@@ -682,14 +682,14 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
     /// @custom:throws EmptyIPFSCID if any tool CID is empty
     /// @custom:throws ToolNotFound if any tool is not registered
     function unpermitToolsForDelegatees(
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string[] calldata toolIpfsCids,
         address[] calldata delegatees
-    ) external onlyPKPOwner(pkpTokenId) {
+    ) external onlyPKPOwner(pkpEthAddress) {
         if (toolIpfsCids.length != delegatees.length) revert LibPKPToolRegistryToolFacet.ArrayLengthMismatch();
 
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
 
         for (uint256 i = 0; i < toolIpfsCids.length;) {
             string calldata toolIpfsCid = toolIpfsCids[i];
@@ -733,11 +733,11 @@ contract PKPToolRegistryToolFacet is PKPToolRegistryBase {
             }
 
             // Remove the tool from permitted tools
-            delegateeData.permittedToolsForPkp[pkpTokenId].remove(toolCidHash);
+            delegateeData.permittedToolsForPkp[pkpEthAddress].remove(toolCidHash);
 
             unchecked { ++i; }
         }
 
-        emit LibPKPToolRegistryToolFacet.ToolsUnpermitted(pkpTokenId, toolIpfsCids, delegatees);
+        emit LibPKPToolRegistryToolFacet.ToolsUnpermitted(pkpEthAddress, toolIpfsCids, delegatees);
     }
 } 

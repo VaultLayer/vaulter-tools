@@ -145,7 +145,8 @@ const processPermittedTools = async (
 export const getRegisteredToolsAndDelegatees = async (
   toolPolicyRegistryContract: ethers.Contract,
   litContracts: LitContracts,
-  pkpTokenId: string
+  pkpTokenId: string,
+  pkpEthAddress: string
 ): Promise<RegisteredToolsResult> => {
   // Get all permitted tools from PKP Permissions contract
   const permittedTools =
@@ -166,7 +167,7 @@ export const getRegisteredToolsAndDelegatees = async (
   // Get tools and their policies from registry contract
   const toolsInfo =
     await toolPolicyRegistryContract.getAllRegisteredToolsAndDelegatees(
-      pkpTokenId
+      pkpEthAddress
     );
 
   const result: RegisteredToolsResult = {

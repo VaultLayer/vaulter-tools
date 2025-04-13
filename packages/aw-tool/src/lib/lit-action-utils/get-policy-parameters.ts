@@ -4,7 +4,7 @@
  * for a particular delegatee.
  * 
  * @param pkpToolRegistryContract - The PKP Tool Registry contract instance.
- * @param pkpTokenId - The token ID of the PKP.
+ * @param pkpEthAddress - The Address of the PKP.
  * @param toolIpfsCid - The IPFS CID of the tool.
  * @param delegateeAddress - The Ethereum address of the delegatee.
  * @param parameterNames - Array of parameter names to retrieve from the policy.
@@ -12,16 +12,16 @@
  */
 export const getPolicyParameters = async (
   pkpToolRegistryContract: any,
-  pkpTokenId: string,
+  pkpEthAddress: string,
   toolIpfsCid: string,
   delegateeAddress: string,
   parameterNames: string[]
 ) => {
   console.log(
-    `Getting policy parameters ${parameterNames} for PKP ${pkpTokenId}...`
+    `Getting policy parameters ${parameterNames} for PKP ${pkpEthAddress}...`
   );
   return pkpToolRegistryContract.getToolPolicyParameters(
-    pkpTokenId,
+    pkpEthAddress,
     toolIpfsCid,
     delegateeAddress,
     parameterNames

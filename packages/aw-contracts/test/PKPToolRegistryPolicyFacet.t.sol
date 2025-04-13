@@ -10,27 +10,17 @@ import "./helpers/TestHelper.sol";
 contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
     PKPToolRegistryPolicyFacet policyFacet;
     PKPToolRegistryToolFacet toolFacet;
-    uint256 pkpTokenId;
-    address pkpOwner;
+    address pkpEthAddress;
 
     function setUp() public override {
         super.setUp();
-        pkpTokenId = 1;
-        pkpOwner = address(0x123);
         policyFacet = new PKPToolRegistryPolicyFacet();
         toolFacet = new PKPToolRegistryToolFacet();
-        
-        // Set PKP owner for testing
-        vm.mockCall(
-            address(policyFacet),
-            abi.encodeWithSignature("getPKPOwner(uint256)", pkpTokenId),
-            abi.encode(pkpOwner)
-        );
     }
 
     /// @notice Helper function to register tools for testing
     function _registerTools(string[] memory toolIpfsCids) internal {
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
     }
 
     /// @notice Test getting a non-existent tool policy
@@ -47,7 +37,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
             TEST_TOOL_CID
         ));
         PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees
         );
@@ -66,7 +56,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         vm.expectRevert(LibPKPToolRegistryPolicyFacet.EmptyIPFSCID.selector);
         PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             emptyToolCids,
             delegatees
         );
@@ -85,7 +75,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         vm.expectRevert(LibPKPToolRegistryPolicyFacet.InvalidDelegatee.selector);
         PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolCids,
             zeroDelegatees
         );
@@ -109,9 +99,9 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
         policyIpfsCids[0] = TEST_POLICY_CID;
 
         vm.expectEmit(true, false, false, true);
-        emit LibPKPToolRegistryPolicyFacet.ToolPoliciesSet(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees, policyIpfsCids, true);
+        emit LibPKPToolRegistryPolicyFacet.ToolPoliciesSet(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees, policyIpfsCids, true);
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -125,7 +115,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
         queryDelegatees[0] = TEST_DELEGATEE;
         
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -158,9 +148,9 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
         policyIpfsCids[2] = TEST_POLICY_CID_3;
 
         vm.expectEmit(true, false, false, true);
-        emit LibPKPToolRegistryPolicyFacet.ToolPoliciesSet(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees, policyIpfsCids, true);
+        emit LibPKPToolRegistryPolicyFacet.ToolPoliciesSet(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees, policyIpfsCids, true);
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -175,7 +165,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
             queryDelegatees[0] = delegatees[i];
             
             PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-                TEST_PKP_TOKEN_ID,
+                TEST_PKP_TOKEN_ADDRESS,
                 queryTools,
                 queryDelegatees
             );
@@ -204,7 +194,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         vm.expectRevert(LibPKPToolRegistryPolicyFacet.ArrayLengthMismatch.selector);
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -227,7 +217,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         vm.expectRevert(LibPKPToolRegistryBase.NotPKPOwner.selector);
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -252,7 +242,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
         policyIpfsCids[0] = TEST_POLICY_CID;
 
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -261,9 +251,9 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         // Remove policy
         vm.expectEmit(true, false, false, true);
-        emit LibPKPToolRegistryPolicyFacet.ToolPoliciesRemoved(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees);
+        emit LibPKPToolRegistryPolicyFacet.ToolPoliciesRemoved(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees);
         PKPToolRegistryPolicyFacet(address(diamond)).removeToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees
         );
@@ -275,7 +265,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
         queryDelegatees[0] = TEST_DELEGATEE;
         
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -307,7 +297,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
         policyIpfsCids[2] = TEST_POLICY_CID_3;
 
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -316,9 +306,9 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         // Remove policies
         vm.expectEmit(true, false, false, true);
-        emit LibPKPToolRegistryPolicyFacet.ToolPoliciesRemoved(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees);
+        emit LibPKPToolRegistryPolicyFacet.ToolPoliciesRemoved(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees);
         PKPToolRegistryPolicyFacet(address(diamond)).removeToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees
         );
@@ -330,7 +320,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
         queryDelegatees[0] = TEST_DELEGATEE;
 
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -360,7 +350,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         // Set policies but don't enable them
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -369,9 +359,9 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         // Enable policies
         vm.expectEmit(true, false, false, true);
-        emit LibPKPToolRegistryPolicyFacet.PoliciesEnabled(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees);
+        emit LibPKPToolRegistryPolicyFacet.PoliciesEnabled(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees);
         PKPToolRegistryPolicyFacet(address(diamond)).enableToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees
         );
@@ -383,7 +373,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
         queryDelegatees[0] = TEST_DELEGATEE;
 
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -413,7 +403,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         // Set and enable policies
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -422,9 +412,9 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         // Disable policies
         vm.expectEmit(true, false, false, true);
-        emit LibPKPToolRegistryPolicyFacet.PoliciesDisabled(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees);
+        emit LibPKPToolRegistryPolicyFacet.PoliciesDisabled(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees);
         PKPToolRegistryPolicyFacet(address(diamond)).disableToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees
         );
@@ -436,7 +426,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
         queryDelegatees[0] = TEST_DELEGATEE;
 
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -461,12 +451,12 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         vm.expectRevert(abi.encodeWithSelector(
             LibPKPToolRegistryPolicyFacet.NoPolicySet.selector,
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         ));
         PKPToolRegistryPolicyFacet(address(diamond)).enableToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees
         );
@@ -488,12 +478,12 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         vm.expectRevert(abi.encodeWithSelector(
             LibPKPToolRegistryPolicyFacet.NoPolicySet.selector,
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         ));
         PKPToolRegistryPolicyFacet(address(diamond)).disableToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees
         );
@@ -509,7 +499,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
         toolIpfsCids[2] = TEST_TOOL_CID_3;
         
         vm.startPrank(deployer);
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Setup delegatee permissions
         address[] memory delegatees = new address[](2);
@@ -520,7 +510,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
         string[] memory permittedTools = new string[](2);
         permittedTools[0] = toolIpfsCids[0];
         permittedTools[1] = toolIpfsCids[1];
-        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ID, permittedTools, delegatees);
+        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ADDRESS, permittedTools, delegatees);
 
         // Set a policy for tool1
         string[] memory policyTools = new string[](1);
@@ -530,7 +520,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID, 
+            TEST_PKP_TOKEN_ADDRESS, 
             policyTools,
             policyDelegatees,
             policyIpfsCids,
@@ -540,7 +530,7 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         // Test - Get permitted tools for delegatee
         PKPToolRegistryToolFacet.ToolInfoWithDelegateePolicy[] memory tools = 
-            PKPToolRegistryToolFacet(address(diamond)).getPermittedToolsForDelegatee(TEST_PKP_TOKEN_ID, TEST_DELEGATEE);
+            PKPToolRegistryToolFacet(address(diamond)).getPermittedToolsForDelegatee(TEST_PKP_TOKEN_ADDRESS, TEST_DELEGATEE);
 
         // Assert - Should have 2 permitted tools
         assertEq(tools.length, 2, "Should have 2 permitted tools");
@@ -561,12 +551,12 @@ contract PKPToolRegistryPolicyFacetTest is Test, TestHelper {
 
         // Test - Get permitted tools for non-permitted delegatee
         PKPToolRegistryToolFacet.ToolInfoWithDelegateePolicy[] memory noTools = 
-            PKPToolRegistryToolFacet(address(diamond)).getPermittedToolsForDelegatee(TEST_PKP_TOKEN_ID, TEST_DELEGATEE_2);
+            PKPToolRegistryToolFacet(address(diamond)).getPermittedToolsForDelegatee(TEST_PKP_TOKEN_ADDRESS, TEST_DELEGATEE_2);
         
         assertEq(noTools.length, 0, "Non-permitted delegatee should have no tools");
 
         // Test - Verify zero address check
         vm.expectRevert(abi.encodeWithSignature("InvalidDelegatee()"));
-        PKPToolRegistryToolFacet(address(diamond)).getPermittedToolsForDelegatee(TEST_PKP_TOKEN_ID, address(0));
+        PKPToolRegistryToolFacet(address(diamond)).getPermittedToolsForDelegatee(TEST_PKP_TOKEN_ADDRESS, address(0));
     }
 } 

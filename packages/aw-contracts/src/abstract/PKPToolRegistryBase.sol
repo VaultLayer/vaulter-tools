@@ -26,10 +26,9 @@ abstract contract PKPToolRegistryBase {
 
     /// @notice Restricts function access to the owner of a specific PKP token
     /// @dev Reverts with NotPKPOwner if caller is not the owner of the specified PKP
-    /// @param pkpTokenId The ID of the PKP token to check ownership for
-    modifier onlyPKPOwner(uint256 pkpTokenId) {
-        PKPToolRegistryStorage.Layout storage layout = _layout();
-        if (msg.sender != IPKPNFTFacet(layout.pkpNftContract).ownerOf(pkpTokenId)) {
+    /// @param pkpEthAddress The Address of the PKP token to check ownership for
+    modifier onlyPKPOwner(address pkpEthAddress) {
+        if (msg.sender != pkpEthAddress) {
             revert LibPKPToolRegistryBase.NotPKPOwner();
         }
         _;
@@ -37,17 +36,17 @@ abstract contract PKPToolRegistryBase {
 
     /// @notice Verifies that a tool exists (is registered) for a specific PKP
     /// @dev Reverts with EmptyIPFSCID if CID is empty or ToolNotFound if tool doesn't exist
-    /// @param pkpTokenId The ID of the PKP token to check the tool for
+    /// @param pkpEthAddress The Address of the PKP token to check the tool for
     /// @param toolIpfsCid The IPFS CID of the tool to verify
     modifier verifyToolExists(
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string memory toolIpfsCid
     ) {
         if (bytes(toolIpfsCid).length == 0) revert LibPKPToolRegistryBase.EmptyIPFSCID();
 
         bytes32 hashedCid = keccak256(bytes(toolIpfsCid));
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
 
         if (!pkpData.toolCids.contains(hashedCid)) {
             revert LibPKPToolRegistryBase.ToolNotFound(toolIpfsCid);
@@ -58,8 +57,7 @@ abstract contract PKPToolRegistryBase {
     /// @notice Get the PKP NFT contract address
     /// @dev Returns the address of the PKP NFT contract used for ownership verification
     /// @return address The address of the PKP NFT contract
-    function getPKPNFTContract() external view returns (address) {
-        PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        return l.pkpNftContract;
+    function getPKPNFTContract() external pure returns (address) {
+        return address(0);
     }
 } 

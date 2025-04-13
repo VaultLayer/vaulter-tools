@@ -11,12 +11,12 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
     using PKPToolRegistryStorage for PKPToolRegistryStorage.Layout;
 
     // Events from the contract
-    event ToolsRegistered(uint256 indexed pkpTokenId, bool enabled, string[] toolIpfsCids);
-    event ToolsRemoved(uint256 indexed pkpTokenId, string[] toolIpfsCids);
-    event ToolsEnabled(uint256 indexed pkpTokenId, string[] toolIpfsCids);
-    event ToolsDisabled(uint256 indexed pkpTokenId, string[] toolIpfsCids);
-    event ToolsPermitted(uint256 indexed pkpTokenId, string[] toolIpfsCids, address[] delegatees);
-    event ToolsUnpermitted(uint256 indexed pkpTokenId, string[] toolIpfsCids, address[] delegatees);
+    event ToolsRegistered(address indexed pkpEthAddress, bool enabled, string[] toolIpfsCids);
+    event ToolsRemoved(address indexed pkpEthAddress, string[] toolIpfsCids);
+    event ToolsEnabled(address indexed pkpEthAddress, string[] toolIpfsCids);
+    event ToolsDisabled(address indexed pkpEthAddress, string[] toolIpfsCids);
+    event ToolsPermitted(address indexed pkpEthAddress, string[] toolIpfsCids, address[] delegatees);
+    event ToolsUnpermitted(address indexed pkpEthAddress, string[] toolIpfsCids, address[] delegatees);
 
     function setUp() public override {
         super.setUp();
@@ -31,17 +31,17 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
 
         // Expect the ToolsRegistered event
         vm.expectEmit(true, true, true, true);
-        emit ToolsRegistered(TEST_PKP_TOKEN_ID, true, toolIpfsCids);
+        emit ToolsRegistered(TEST_PKP_TOKEN_ADDRESS, true, toolIpfsCids);
 
         // Register the tool
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Verify registration
-        PKPToolRegistryToolFacet.ToolInfo[] memory registeredTools = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredTools(TEST_PKP_TOKEN_ID);
+        PKPToolRegistryToolFacet.ToolInfo[] memory registeredTools = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredTools(TEST_PKP_TOKEN_ADDRESS);
         assertEq(registeredTools.length, 1, "Wrong number of registered tools");
         assertEq(registeredTools[0].toolIpfsCid, TEST_TOOL_CID, "Wrong tool CID registered");
         assertTrue(registeredTools[0].toolEnabled, "Tool should be enabled");
-        (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID);
+        (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID);
         assertTrue(isRegistered, "Tool should be registered");
         assertTrue(isEnabled, "Tool should be enabled");
 
@@ -58,13 +58,13 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
 
         // Expect the ToolsRegistered event
         vm.expectEmit(true, true, true, true);
-        emit ToolsRegistered(TEST_PKP_TOKEN_ID, true, toolIpfsCids);
+        emit ToolsRegistered(TEST_PKP_TOKEN_ADDRESS, true, toolIpfsCids);
 
         // Register the tools
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Verify registration
-        PKPToolRegistryToolFacet.ToolInfo[] memory registeredTools = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredTools(TEST_PKP_TOKEN_ID);
+        PKPToolRegistryToolFacet.ToolInfo[] memory registeredTools = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredTools(TEST_PKP_TOKEN_ADDRESS);
         assertEq(registeredTools.length, 2, "Wrong number of registered tools");
         assertEq(registeredTools[0].toolIpfsCid, TEST_TOOL_CID, "Wrong first tool CID registered");
         assertEq(registeredTools[1].toolIpfsCid, TEST_TOOL_CID_2, "Wrong second tool CID registered");
@@ -72,7 +72,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         assertTrue(registeredTools[1].toolEnabled, "Tool should be enabled");
 
         for (uint256 i = 0; i < toolIpfsCids.length; i++) {
-            (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, toolIpfsCids[i]);
+            (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids[i]);
             assertTrue(isRegistered, "Tool should be registered");
             assertTrue(isEnabled, "Tool should be enabled");
         }
@@ -88,7 +88,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         toolIpfsCids[0] = "";
 
         vm.expectRevert(LibPKPToolRegistryToolFacet.EmptyIPFSCID.selector);
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         vm.stopPrank();
     }
@@ -101,11 +101,11 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         toolIpfsCids[0] = TEST_TOOL_CID;
 
         // Register first time
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Try to register same tool again
         vm.expectRevert(abi.encodeWithSelector(LibPKPToolRegistryToolFacet.ToolAlreadyRegistered.selector, TEST_TOOL_CID));
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         vm.stopPrank();
     }
@@ -117,20 +117,20 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         // First register a tool
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Expect the ToolsRemoved event
         vm.expectEmit(true, true, true, true);
-        emit ToolsRemoved(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        emit ToolsRemoved(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Remove the tool
-        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Verify removal
-        PKPToolRegistryToolFacet.ToolInfo[] memory registeredTools = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredTools(TEST_PKP_TOKEN_ID);
+        PKPToolRegistryToolFacet.ToolInfo[] memory registeredTools = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredTools(TEST_PKP_TOKEN_ADDRESS);
         assertEq(registeredTools.length, 0, "Tool was not removed");
 
-        (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID);
+        (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID);
         assertFalse(isRegistered, "Tool should not be registered");
         assertFalse(isEnabled, "Tool should not be enabled");
 
@@ -145,21 +145,21 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         string[] memory toolIpfsCids = new string[](2);
         toolIpfsCids[0] = TEST_TOOL_CID;
         toolIpfsCids[1] = TEST_TOOL_CID_2;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Expect the ToolsRemoved event
         vm.expectEmit(true, true, true, true);
-        emit ToolsRemoved(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        emit ToolsRemoved(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Remove the tools
-        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Verify removal
-        PKPToolRegistryToolFacet.ToolInfo[] memory registeredTools = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredTools(TEST_PKP_TOKEN_ID);
+        PKPToolRegistryToolFacet.ToolInfo[] memory registeredTools = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredTools(TEST_PKP_TOKEN_ADDRESS);
         assertEq(registeredTools.length, 0, "Tools were not removed");
 
         for (uint256 i = 0; i < toolIpfsCids.length; i++) {
-            (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, toolIpfsCids[i]);
+            (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids[i]);
             assertFalse(isRegistered, "Tool should not be registered");
             assertFalse(isEnabled, "Tool should not be enabled");
         }
@@ -175,7 +175,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         toolIpfsCids[0] = TEST_TOOL_CID;
 
         vm.expectRevert(abi.encodeWithSelector(LibPKPToolRegistryToolFacet.ToolNotFound.selector, TEST_TOOL_CID));
-        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         vm.stopPrank();
     }
@@ -187,22 +187,22 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         // First register a tool (disabled)
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, false);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, false);
 
         // Verify tool is registered but disabled
-        (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID);
+        (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID);
         assertTrue(isRegistered, "Tool should be registered");
         assertFalse(isEnabled, "Tool should be disabled after registration");
 
         // Expect the ToolsEnabled event
         vm.expectEmit(true, true, true, true);
-        emit ToolsEnabled(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        emit ToolsEnabled(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Enable the tool
-        PKPToolRegistryToolFacet(address(diamond)).enableTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).enableTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Verify tool is enabled
-        (isRegistered, isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID);
+        (isRegistered, isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID);
         assertTrue(isRegistered, "Tool should still be registered");
         assertTrue(isEnabled, "Tool should be enabled");
 
@@ -217,11 +217,11 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         string[] memory toolIpfsCids = new string[](2);
         toolIpfsCids[0] = TEST_TOOL_CID;
         toolIpfsCids[1] = TEST_TOOL_CID_2;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, false);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, false);
 
         // Verify tools are registered but disabled
-        (bool isRegistered1, bool isEnabled1) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID);
-        (bool isRegistered2, bool isEnabled2) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID_2);
+        (bool isRegistered1, bool isEnabled1) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID);
+        (bool isRegistered2, bool isEnabled2) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID_2);
         assertTrue(isRegistered1, "Tool 1 should be registered");
         assertTrue(isRegistered2, "Tool 2 should be registered");
         assertFalse(isEnabled1, "Tool 1 should be disabled");
@@ -229,13 +229,13 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
 
         // Enable the tools
         vm.expectEmit(true, true, true, true);
-        emit ToolsEnabled(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        emit ToolsEnabled(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
-        PKPToolRegistryToolFacet(address(diamond)).enableTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).enableTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Verify tools are enabled
-        (isRegistered1, isEnabled1) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID);
-        (isRegistered2, isEnabled2) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID_2);
+        (isRegistered1, isEnabled1) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID);
+        (isRegistered2, isEnabled2) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID_2);
         assertTrue(isRegistered1, "Tool 1 should still be registered");
         assertTrue(isRegistered2, "Tool 2 should still be registered");
         assertTrue(isEnabled1, "Tool 1 should be enabled");
@@ -252,7 +252,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         toolIpfsCids[0] = TEST_TOOL_CID;
 
         vm.expectRevert(abi.encodeWithSelector(LibPKPToolRegistryToolFacet.ToolNotFound.selector, TEST_TOOL_CID));
-        PKPToolRegistryToolFacet(address(diamond)).enableTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).enableTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         vm.stopPrank();
     }
@@ -264,22 +264,22 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         // First register a tool (enabled)
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Verify tool is registered and enabled
-        (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID);
+        (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID);
         assertTrue(isRegistered, "Tool should be registered");
         assertTrue(isEnabled, "Tool should be enabled after registration");
 
         // Expect the ToolsDisabled event
         vm.expectEmit(true, true, true, true);
-        emit ToolsDisabled(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        emit ToolsDisabled(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Disable the tool
-        PKPToolRegistryToolFacet(address(diamond)).disableTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).disableTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Verify tool is disabled but still registered
-        (isRegistered, isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID);
+        (isRegistered, isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID);
         assertTrue(isRegistered, "Tool should still be registered");
         assertFalse(isEnabled, "Tool should be disabled");
 
@@ -294,11 +294,11 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         string[] memory toolIpfsCids = new string[](2);
         toolIpfsCids[0] = TEST_TOOL_CID;
         toolIpfsCids[1] = TEST_TOOL_CID_2;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Verify tools are registered and enabled
-        (bool isRegistered1, bool isEnabled1) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID);
-        (bool isRegistered2, bool isEnabled2) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID_2);
+        (bool isRegistered1, bool isEnabled1) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID);
+        (bool isRegistered2, bool isEnabled2) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID_2);
         assertTrue(isRegistered1, "Tool 1 should be registered");
         assertTrue(isRegistered2, "Tool 2 should be registered");
         assertTrue(isEnabled1, "Tool 1 should be enabled");
@@ -306,13 +306,13 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
 
         // Disable the tools
         vm.expectEmit(true, true, true, true);
-        emit ToolsDisabled(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        emit ToolsDisabled(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
-        PKPToolRegistryToolFacet(address(diamond)).disableTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).disableTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Verify tools are disabled
-        (isRegistered1, isEnabled1) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID);
-        (isRegistered2, isEnabled2) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID_2);
+        (isRegistered1, isEnabled1) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID);
+        (isRegistered2, isEnabled2) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID_2);
         assertTrue(isRegistered1, "Tool 1 should still be registered");
         assertTrue(isRegistered2, "Tool 2 should still be registered");
         assertFalse(isEnabled1, "Tool 1 should be disabled");
@@ -329,7 +329,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         toolIpfsCids[0] = TEST_TOOL_CID;
 
         vm.expectRevert(abi.encodeWithSelector(LibPKPToolRegistryToolFacet.ToolNotFound.selector, TEST_TOOL_CID));
-        PKPToolRegistryToolFacet(address(diamond)).disableTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).disableTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         vm.stopPrank();
     }
@@ -341,23 +341,23 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         // Register tool
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Add delegatee
         address[] memory delegatees = new address[](1);
         delegatees[0] = TEST_DELEGATEE;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Expect the ToolsPermitted event
         vm.expectEmit(true, true, true, true);
-        emit ToolsPermitted(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees);
+        emit ToolsPermitted(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees);
 
         // Permit the tool
-        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees);
+        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees);
 
         // Verify permission
         (bool isPermitted, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolPermittedForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -374,25 +374,25 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         // Register tool and add delegatee
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         address[] memory delegatees = new address[](1);
         delegatees[0] = TEST_DELEGATEE;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // First permit the tool
-        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees);
+        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees);
 
         // Expect the ToolsUnpermitted event
         vm.expectEmit(true, true, true, true);
-        emit ToolsUnpermitted(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees);
+        emit ToolsUnpermitted(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees);
 
         // Unpermit the tool
-        PKPToolRegistryToolFacet(address(diamond)).unpermitToolsForDelegatees(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees);
+        PKPToolRegistryToolFacet(address(diamond)).unpermitToolsForDelegatees(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees);
 
         // Verify permission was removed
         (bool isPermitted, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolPermittedForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -411,7 +411,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         toolIpfsCids[0] = TEST_TOOL_CID;
 
         vm.expectRevert(LibPKPToolRegistryBase.NotPKPOwner.selector);
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         vm.stopPrank();
     }
@@ -425,7 +425,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         toolIpfsCids[0] = TEST_TOOL_CID;
 
         vm.expectRevert(LibPKPToolRegistryBase.NotPKPOwner.selector);
-        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         vm.stopPrank();
     }
@@ -439,7 +439,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         toolIpfsCids[0] = TEST_TOOL_CID;
 
         vm.expectRevert(LibPKPToolRegistryBase.NotPKPOwner.selector);
-        PKPToolRegistryToolFacet(address(diamond)).enableTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).enableTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         vm.stopPrank();
     }
@@ -453,7 +453,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         toolIpfsCids[0] = TEST_TOOL_CID;
 
         vm.expectRevert(LibPKPToolRegistryBase.NotPKPOwner.selector);
-        PKPToolRegistryToolFacet(address(diamond)).disableTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).disableTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         vm.stopPrank();
     }
@@ -469,7 +469,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         delegatees[0] = TEST_DELEGATEE;
 
         vm.expectRevert(LibPKPToolRegistryBase.NotPKPOwner.selector);
-        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees);
+        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees);
 
         vm.stopPrank();
     }
@@ -485,7 +485,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         delegatees[0] = TEST_DELEGATEE;
 
         vm.expectRevert(LibPKPToolRegistryBase.NotPKPOwner.selector);
-        PKPToolRegistryToolFacet(address(diamond)).unpermitToolsForDelegatees(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees);
+        PKPToolRegistryToolFacet(address(diamond)).unpermitToolsForDelegatees(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees);
 
         vm.stopPrank();
     }
@@ -501,21 +501,21 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         // Register first tool
         string[] memory firstToolIpfsCids = new string[](1);
         firstToolIpfsCids[0] = toolIpfsCids[0];
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, firstToolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, firstToolIpfsCids, true);
 
         // Register second tool and disable by default
         string[] memory secondToolIpfsCids = new string[](1);
         secondToolIpfsCids[0] = toolIpfsCids[1];
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, secondToolIpfsCids, false);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, secondToolIpfsCids, false);
 
         // Add delegatees
         address[] memory delegatees = new address[](2);
         delegatees[0] = TEST_DELEGATEE;
         delegatees[1] = TEST_DELEGATEE_2;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Permit tools for delegatees
-        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ID, toolIpfsCids, delegatees);
+        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegatees);
 
         // Set policies for tools and delegatees
         string[] memory policyIpfsCids = new string[](2);
@@ -528,7 +528,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         address[] memory firstToolDelegatees = new address[](1);
         firstToolDelegatees[0] = delegatees[0];
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             firstToolIpfsCids,
             firstToolDelegatees,
             firstToolPolicyIpfsCids,
@@ -541,7 +541,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         address[] memory secondToolDelegatees = new address[](1);
         secondToolDelegatees[0] = delegatees[1];
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             secondToolIpfsCids,
             secondToolDelegatees,
             secondToolPolicyIpfsCids,
@@ -549,7 +549,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         );
 
         // Get registered tools and policies
-        PKPToolRegistryToolFacet.ToolInfoWithDelegateesAndPolicies[] memory toolsInfo = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredToolsAndDelegatees(TEST_PKP_TOKEN_ID);
+        PKPToolRegistryToolFacet.ToolInfoWithDelegateesAndPolicies[] memory toolsInfo = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredToolsAndDelegatees(TEST_PKP_TOKEN_ADDRESS);
 
         // Verify number of tools
         assertEq(toolsInfo.length, 2, "Wrong number of registered tools");
@@ -580,13 +580,13 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         string[] memory toolIpfsCids = new string[](2);
         toolIpfsCids[0] = TEST_TOOL_CID;
         toolIpfsCids[1] = TEST_TOOL_CID_2;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Add delegatees
         address[] memory delegateesToAdd = new address[](2);
         delegateesToAdd[0] = TEST_DELEGATEE;
         delegateesToAdd[1] = TEST_DELEGATEE_2;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegateesToAdd);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegateesToAdd);
 
         // Set policy for first tool only
         string[] memory toolsForPolicy = new string[](1);
@@ -596,7 +596,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolsForPolicy,
             delegateesForPolicy,
             policyIpfsCids,
@@ -605,7 +605,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
 
         // Get tools with policies
         PKPToolRegistryToolFacet.ToolInfoWithDelegateesAndPolicies[] memory toolsWithPolicy = PKPToolRegistryToolFacet(address(diamond))
-            .getToolsWithPolicy(TEST_PKP_TOKEN_ID);
+            .getToolsWithPolicy(TEST_PKP_TOKEN_ADDRESS);
 
         // Verify results
         assertEq(toolsWithPolicy.length, 1, "Wrong number of tools with policy");
@@ -626,13 +626,13 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         string[] memory toolIpfsCids = new string[](2);
         toolIpfsCids[0] = TEST_TOOL_CID;
         toolIpfsCids[1] = TEST_TOOL_CID_2;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Add delegatees
         address[] memory delegateesToAdd = new address[](2);
         delegateesToAdd[0] = TEST_DELEGATEE;
         delegateesToAdd[1] = TEST_DELEGATEE_2;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegateesToAdd);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegateesToAdd);
 
         // Set policy for first tool only
         string[] memory toolsForPolicy = new string[](1);
@@ -642,7 +642,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolsForPolicy,
             delegateesForPolicy,
             policyIpfsCids,
@@ -651,7 +651,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
 
         // Get tools without policies
         PKPToolRegistryToolFacet.ToolInfoWithDelegatees[] memory toolsWithoutPolicy = PKPToolRegistryToolFacet(address(diamond))
-            .getToolsWithoutPolicy(TEST_PKP_TOKEN_ID);
+            .getToolsWithoutPolicy(TEST_PKP_TOKEN_ADDRESS);
 
         // Verify results
         assertEq(toolsWithoutPolicy.length, 1, "Wrong number of tools without policy");
@@ -669,16 +669,16 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         string[] memory toolIpfsCids = new string[](2);
         toolIpfsCids[0] = TEST_TOOL_CID;
         toolIpfsCids[1] = TEST_TOOL_CID_2;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Add delegatees
         address[] memory delegateesToAdd = new address[](2);
         delegateesToAdd[0] = TEST_DELEGATEE;
         delegateesToAdd[1] = TEST_DELEGATEE_2;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegateesToAdd);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegateesToAdd);
 
         // Permit tools for delegatees
-        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ID, toolIpfsCids, delegateesToAdd);
+        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegateesToAdd);
 
         // Set policies for first tool
         string[] memory firstToolIpfsCids = new string[](1);
@@ -688,7 +688,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         address[] memory firstToolDelegatees = new address[](1);
         firstToolDelegatees[0] = delegateesToAdd[0];
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             firstToolIpfsCids,
             firstToolDelegatees,
             firstToolPolicyIpfsCids,
@@ -703,7 +703,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         address[] memory secondToolDelegatees = new address[](1);
         secondToolDelegatees[0] = delegateesToAdd[1];
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             secondToolIpfsCids,
             secondToolDelegatees,
             secondToolPolicyIpfsCids,
@@ -713,7 +713,7 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         // Call getRegisteredToolAndDelegatees
         string[] memory toolIpfsCidsForQuery = new string[](1);
         toolIpfsCidsForQuery[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet.ToolInfoWithDelegateesAndPolicies[] memory toolInfo = PKPToolRegistryToolFacet(address(diamond)).getRegisteredToolsAndDelegatees(TEST_PKP_TOKEN_ID, toolIpfsCidsForQuery);
+        PKPToolRegistryToolFacet.ToolInfoWithDelegateesAndPolicies[] memory toolInfo = PKPToolRegistryToolFacet(address(diamond)).getRegisteredToolsAndDelegatees(TEST_PKP_TOKEN_ADDRESS, toolIpfsCidsForQuery);
 
         // Verify number of tools
         // Verify tool info
@@ -737,10 +737,10 @@ contract PKPToolRegistryToolFacetTest is Test, TestHelper {
         toolIpfsCids[1] = TEST_TOOL_CID_2;
 
         // Register the tools
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Retrieve the registered tools
-        PKPToolRegistryToolFacet.ToolInfo[] memory registeredTools = PKPToolRegistryToolFacet(address(diamond)).getRegisteredTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet.ToolInfo[] memory registeredTools = PKPToolRegistryToolFacet(address(diamond)).getRegisteredTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Verify the retrieved tools
         assertEq(registeredTools.length, 2, "Wrong number of registered tools");

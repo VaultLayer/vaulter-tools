@@ -1,6 +1,6 @@
 
 // VaultLayer ERC721 AuthMethodType
-const ERC721_AUTH_METHOD_TYPE = "ERC721_V0_33";
+const ERC721_AUTH_METHOD_TYPE = "ERC721_V0_39";
 
 /**
  * Checks if the current Lit Auth session signer is the ERC721 owner for the specified PKP.
@@ -48,9 +48,7 @@ export const checkLitAuthAddressIsErc721Owner = async (
 
   if (!isOwner) {
       console.log(`Session signer ${sessionSigner} does not own ERC721: ${contractAddress}:${erc721TokenId}`);
-      throw new Error(
-        `Session signer ${sessionSigner} does not own ERC721: ${contractAddress}:${erc721TokenId}`
-      );
+      return false;
   }
 
   const authMethodType =  ethers.utils.keccak256(

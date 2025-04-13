@@ -13,6 +13,7 @@ import { getGasData } from './utils/get-gas-data';
 import { estimateGasLimit } from './utils/estimate-gas-limit';
 import { createAndSignTransaction } from './utils/create-and-sign-tx';
 import { broadcastTransaction } from './utils/broadcast-tx';
+import { ethers } from 'ethers';
 
 // Required Inputs
 declare global {
@@ -32,7 +33,6 @@ declare global {
 (async () => {
   try {
     console.log(`Using Lit Network: ${LIT_NETWORK}`);
-    console.log(`Using PKP Tool Registry Address: ${PKP_TOOL_REGISTRY_ADDRESS}`);
     console.log(`Using Pubkey Router Address: ${NETWORK_CONFIG[LIT_NETWORK as keyof typeof NETWORK_CONFIG].pubkeyRouterAddress}`);
 
     console.log("ERC721 authSig:", params.authSig);
@@ -61,19 +61,22 @@ declare global {
       authSig.erc721TokenId,
     );
     if (!isErc721Owner) {
+      const pkpToolRegistryContract: ethers.Contract = await getPkpToolRegistryContract(
+        authSig.chain,
+      );
+      console.log(`Using PKP Tool Registry Contract: ${pkpToolRegistryContract.address}`);
       // Block if trying to change the ToolRegistry contract
       // It ensures that the delegatees cannot make changes to the Tools or Policies for this PKP.
-      if (params.chain.toLowerCase() === 'yellowstone' && PKP_TOOL_REGISTRY_ADDRESS.toLowerCase() === params.contractAddress.toLowerCase()) {
+      if (params.chain.toLowerCase() === authSig.chain.toLowerCase() && pkpToolRegistryContract.address.toLowerCase() === params.contractAddress.toLowerCase()) {
         throw new Error(
         `Changes to ToolRegistry Contract ${params.contractAddress} not allowed.`
         );
       }
       const delegateeAddress = ethers.utils.getAddress(LitAuth.authSigAddress);
       const toolIpfsCid = LitAuth.actionIpfsIds[0];
-      const pkpToolRegistryContract = await getPkpToolRegistryContract(PKP_TOOL_REGISTRY_ADDRESS);    
       const toolPolicy = await fetchToolPolicyFromRegistry(
         pkpToolRegistryContract,
-        pkp.tokenId,
+        pkp.ethAddress,
         delegateeAddress,
         toolIpfsCid
       );
@@ -88,9 +91,9 @@ declare global {
 
         const policyParams = {
           parentToolIpfsCid: toolIpfsCid,
-          pkpToolRegistryContractAddress: PKP_TOOL_REGISTRY_ADDRESS,
-          pkpTokenId: pkp.tokenId,
+          pkpToolRegistryContractChain: authSig.chain,
           delegateeAddress,
+          pkpEthAddress: pkp.ethAddress,
           contractInfo: {
             chain: params.chain,
             contractAddress: params.contractAddress,
@@ -106,7 +109,9 @@ declare global {
           params: policyParams,
         });
       } else {
-        console.log(`No policy found for tool ${toolIpfsCid} on PKP ${pkp.tokenId} for delegatee ${delegateeAddress}`);
+        throw new Error(
+          `No policy found for tool ${toolIpfsCid} on PKP ${pkp.tokenId} for delegatee ${delegateeAddress}`
+        ); 
       }
     }
 

@@ -24,17 +24,17 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
         // Register a tool first
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        toolFacet.registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        toolFacet.registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
         // Add a delegatee
         address[] memory delegatees = new address[](1);
         delegatees[0] = TEST_DELEGATEE;
-        delegateeFacet.addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        delegateeFacet.addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
         vm.stopPrank();
     }
 
     function test_getAllToolPolicyParameters_EmptyInitially() public {
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters = policyParameterFacet.getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -51,7 +51,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
         paramValues[1] = TEST_PARAM_VALUE_2;
 
         policyParameterFacet.setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -60,7 +60,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
         vm.stopPrank();
 
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters = policyParameterFacet.getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -76,7 +76,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
         string[] memory paramNames = new string[](1);
         paramNames[0] = TEST_PARAM_NAME;
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters = policyParameterFacet.getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -91,7 +91,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
         paramValues[0] = TEST_PARAM_VALUE;
 
         policyParameterFacet.setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -100,7 +100,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
         vm.stopPrank();
 
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters = policyParameterFacet.getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -117,7 +117,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
 
         vm.expectRevert(LibPKPToolRegistryBase.NotPKPOwner.selector);
         policyParameterFacet.setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -135,7 +135,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
 
         vm.expectRevert(LibPKPToolRegistryPolicyParameterFacet.ArrayLengthMismatch.selector);
         policyParameterFacet.setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -153,7 +153,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
 
         vm.expectRevert(LibPKPToolRegistryPolicyParameterFacet.InvalidDelegatee.selector);
         policyParameterFacet.setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             address(0),
             paramNames,
@@ -173,7 +173,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
         paramValues[1] = TEST_PARAM_VALUE_2;
 
         policyParameterFacet.setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -185,7 +185,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
         paramsToRemove[0] = TEST_PARAM_NAME;
 
         policyParameterFacet.removeToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramsToRemove
@@ -194,7 +194,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
 
         // Verify the parameter was removed
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters = policyParameterFacet.getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -204,7 +204,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
 
         // Verify the other parameter still exists
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters2 = policyParameterFacet.getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -219,7 +219,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
 
         vm.expectRevert(LibPKPToolRegistryBase.NotPKPOwner.selector);
         policyParameterFacet.removeToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames
@@ -233,7 +233,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
 
         vm.expectRevert(LibPKPToolRegistryPolicyParameterFacet.InvalidDelegatee.selector);
         policyParameterFacet.removeToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             address(0),
             paramNames
@@ -247,7 +247,7 @@ contract PKPToolRegistryPolicyParameterFacetTest is TestHelper {
 
         vm.expectRevert(LibPKPToolRegistryPolicyParameterFacet.InvalidPolicyParameters.selector);
         policyParameterFacet.removeToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames

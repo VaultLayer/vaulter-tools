@@ -1,55 +1,68 @@
-# AW-Tool Sign ECDSA Documentation
+# AW-Tool Sign PSBT Documentation
 
-The `aw-tool-vl-sign-psbt` package provides functionality for performing ECDSA signing operations using Lit Protocol's PKPs (Programmable Key Pairs). This tool enables secure signing of arbitrary messages or transactions while enforcing policy-based controls.
+The `aw-tool-vl-sign-psbt` package enables Bitcoin PSBT (Partially Signed Bitcoin Transaction) signing using Lit Protocol's PKPs (Programmable Key Pairs). This tool allows secure transaction signing while enforcing policy-based controls.
 
 ---
 
 ## Files Overview (in src/lib)
 
 ### 1. **`ipfs.ts`**
-Handles IPFS CIDs for different environments (development, testing, production). Falls back to default CIDs if the build output is not found.
+Manages IPFS CIDs for different environments (development, testing, production).
 
 #### Key Features:
-- **Default CIDs**: Predefined CIDs for `datil-dev`, `datil-test`, and `datil` environments
-- **Dynamic CID Loading**: Attempts to load CIDs from `dist/ipfs.json` at runtime
-- **Fallback Mechanism**: Uses default CIDs if the file is missing or unreadable
+- **Default CIDs**: Predefined CIDs for each environment
+- **Dynamic Loading**: Runtime CID loading from `dist/ipfs.json`
+- **Fallback Mechanism**: Uses default CIDs when needed
 
 ---
 
 ### 2. **`lit-action.ts`**
-Contains the main logic for executing a Lit Action to perform ECDSA signing operations.
+Implements the Lit Action logic for Bitcoin PSBT signing.
 
 #### Key Features:
-- **PKP Info Retrieval**: Fetches PKP details (token ID, Ethereum address, public key) from the PubkeyRouter contract
-- **Delegatee Validation**: Verifies that the session signer is a valid delegatee for the PKP
-- **Policy Enforcement**: Validates message prefixes against the allowed prefixes in the policy
-- **Message Signing**: Signs messages using the PKP's public key via Lit Actions
-- **Error Handling**: Comprehensive error handling and response formatting
+- **PKP Integration**: Fetches and validates PKP details
+- **PSBT Processing**: Validates and signs PSBTs
+- **Policy Enforcement**: Ensures transactions comply with defined policies
+- **Network Validation**: Verifies Bitcoin network parameters
+- **Output Validation**: Checks transaction outputs against policy rules
 
 ---
 
 ### 3. **`policy.ts`**
-Defines and validates the ECDSA signing policy schema using Zod.
+Defines the PSBT signing policy schema using Zod.
 
 #### Key Features:
-- **Policy Schema**: Validates policy fields:
-  - `type`: Must be 'SignEcdsa'
-  - `version`: Policy version string
-  - `allowedPrefixes`: Array of allowed message prefixes
-- **Encoding/Decoding**: Converts policies to and from ABI-encoded strings using ethers
-- **Type Safety**: Uses Zod for schema validation and TypeScript type inference
+- **Policy Schema**: Validates:
+  - `type`: Must be 'SignPSBT'
+  - `version`: Policy version
+  - `network`: Bitcoin network (mainnet/testnet)
+  - `outputRules`: Allowed output patterns
+- **Policy Encoding**: ABI encoding/decoding support
 
 ---
 
 ### 4. **`tool.ts`**
-Configures the ECDSA signing tool for different Lit networks.
+Configures the PSBT signing tool for different networks.
 
 #### Key Features:
-- **Parameter Schema**: Validates required parameters:
-  - `pkpEthAddress`: The Ethereum address of the PKP
-  - `message`: The message to be signed
-- **Network Configuration**: Creates network-specific tools for each supported Lit network
-- **Tool Definition**: Implements the `AwTool` interface with:
-  - Name and description
-  - Parameter validation and descriptions
-  - Policy integration with `SignEcdsaPolicy`
+- **Parameter Schema**:
+  - `pkpEthAddress`: PKP's Ethereum address
+  - `psbtBase64`: Base64-encoded PSBT
+  - `broadcast`: Optional boolean for transaction broadcasting
+  - `isRedeemTx`: Optional boolean indicating if it's a redeem transaction
+- **Network Support**: Mainnet and testnet configurations
+- **Broadcasting**: Optional transaction broadcasting after signing
+
+---
+
+## Usage Example
+
+```typescript
+const tool = new SignPsbtTool();
+const result = await tool.run({
+  pkpEthAddress: "0x...",
+  psbtBase64: "cHNidP8...",
+  broadcast: true,
+  isRedeemTx: false
+});
+```

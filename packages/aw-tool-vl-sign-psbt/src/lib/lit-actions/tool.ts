@@ -27,9 +27,6 @@ declare global {
   try {
     console.log(`Using Lit Network: ${LIT_NETWORK}`);
     console.log(
-      `Using PKP Tool Registry Address: ${PKP_TOOL_REGISTRY_ADDRESS}`
-    );
-    console.log(
       `Using Pubkey Router Address: ${
         NETWORK_CONFIG[LIT_NETWORK as keyof typeof NETWORK_CONFIG]
           .pubkeyRouterAddress
@@ -59,12 +56,13 @@ declare global {
       const delegateeAddress = ethers.utils.getAddress(LitAuth.authSigAddress);
       const toolIpfsCid = LitAuth.actionIpfsIds[0];
       const pkpToolRegistryContract = await getPkpToolRegistryContract(
-        PKP_TOOL_REGISTRY_ADDRESS
+        authSig.chain,
       );
+      console.log(`Using PKP Tool Registry Contract: ${pkpToolRegistryContract}`);
 
       const toolPolicy = await fetchToolPolicyFromRegistry(
         pkpToolRegistryContract,
-        pkp.tokenId,
+        pkp.ethAddress,
         delegateeAddress,
         toolIpfsCid
       );
@@ -80,16 +78,16 @@ declare global {
           ipfsId: toolPolicy.policyIpfsCid,
           params: {
             parentToolIpfsCid: toolIpfsCid,
-            pkpToolRegistryContractAddress: PKP_TOOL_REGISTRY_ADDRESS,
-            pkpTokenId: pkp.tokenId,
+            pkpToolRegistryContractChain: authSig.chain,
+            pkpEthAddress: pkp.ethAddress,
             delegateeAddress,
             toolParameters: params,
           },
         });
       } else {
-        console.log(
-          `No policy found for tool ${toolIpfsCid} on PKP ${pkp.tokenId} for delegatee ${delegateeAddress}`
-        );
+        throw new Error(
+           `No policy found for tool ${toolIpfsCid} on PKP ${pkp.tokenId} for delegatee ${delegateeAddress}`
+        );    
       }
     }
 

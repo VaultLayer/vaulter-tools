@@ -4,24 +4,24 @@
  * signature has delegatee permissions for the given PKP token.
  * 
  * @param pkpToolRegistryContract - The PKP Tool Registry contract instance used to check delegatee status.
- * @param pkpTokenId - The token ID of the PKP to check delegatee status against.
+ * @param pkpEthAddress - The Address of the PKP to check delegatee status against.
  * @returns A promise that resolves to true if the session signer is a delegatee, false otherwise.
  */
 export const checkLitAuthAddressIsDelegatee = async (
   pkpToolRegistryContract: any,
-  pkpTokenId: string
+  pkpEthAddress: string
 ) => {
   // Check if the session signer is a delegatee
   const sessionSigner = ethers.utils.getAddress(LitAuth.authSigAddress);
 
   console.log(
-    `Checking if Lit Auth address: ${sessionSigner} is a delegatee for PKP ${pkpTokenId}...`
+    `Checking if Lit Auth address: ${sessionSigner} is a delegatee for PKP ${pkpEthAddress}...`
   );
 
   let isDelegatee = false;
   try {
     isDelegatee = await pkpToolRegistryContract.isPkpDelegatee(
-      pkpTokenId,
+      pkpEthAddress,
       sessionSigner
     );
   } catch (error) {
@@ -32,13 +32,13 @@ export const checkLitAuthAddressIsDelegatee = async (
 
   if (isDelegatee) {
     console.log(
-      `Session signer ${sessionSigner} is a delegatee for PKP ${pkpTokenId}`
+      `Session signer ${sessionSigner} is a delegatee for PKP ${pkpEthAddress}`
     );
     return true;
   }
 
   console.log(
-    `Session signer ${sessionSigner} is not a delegatee for PKP ${pkpTokenId}`
+    `Session signer ${sessionSigner} is not a delegatee for PKP ${pkpEthAddress}`
   );
   return false;
 };

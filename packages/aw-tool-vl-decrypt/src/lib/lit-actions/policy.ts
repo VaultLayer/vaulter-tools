@@ -7,7 +7,6 @@ import {
 declare global {
   // Required Inputs
   const parentToolIpfsCid: string;
-  const pkpToolRegistryContractAddress: string;
   const pkpToolRegistryContractChain: string;
   const pkpEthAddress: string;
   const delegateeAddress: string;
@@ -18,7 +17,6 @@ declare global {
 
 (async () => {
   const pkpToolRegistryContract = await getPkpToolRegistryContract(
-    pkpToolRegistryContractAddress,
     pkpToolRegistryContractChain
   );
 

@@ -8,6 +8,7 @@ import { Enso } from '@lit-protocol/aw-tool-enso';
 import { VlSignPsbt } from '@lit-protocol/aw-tool-vl-sign-psbt';
 import { VlCallContract } from '@lit-protocol/aw-tool-vl-call-contract';
 import { VlCoinTransfer } from '@lit-protocol/aw-tool-vl-coin-transfer';
+import { VlDecrypt } from '@lit-protocol/aw-tool-vl-decrypt';
 
 /**
  * Represents the Lit network environment.
@@ -134,3 +135,4 @@ registerTool('Enso', Enso);
 registerTool('VlSignPsbt', VlSignPsbt);
 registerTool('VlCallContract', VlCallContract);
 registerTool('VlCoinTransfer', VlCoinTransfer);
+registerTool('VlDecrypt', VlDecrypt);

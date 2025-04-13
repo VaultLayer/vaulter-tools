@@ -1,47 +1,71 @@
-# AW-Tool ERC-20 Transfer Documentation
+# AW-Tool Contract Call Documentation
 
-The `aw-tool-vl-call-contract` folder contains utilities for interacting with erc20 transfers using Lit Protocol and Ethereum.
+The `aw-tool-vl-call-contract` folder contains utilities for executing arbitrary EVM contract calls using Lit Protocol, with built-in security to prevent modifications to permission-related contracts.
 
 ---
 
 ## Files Overview (in src/lib)
 
 ### 1. **`ipfs.ts`**
-Handles IPFS CIDs for different environments (development, testing, production). Falls back to default CIDs if the build output is not found.
+Manages IPFS CIDs for different environments (development, testing, production).
 
 #### Key Features:
-- **Default CIDs**: Predefined CIDs for `datil-dev`, `datil-test`, and `datil` environments.
-- **Dynamic CID Loading**: Attempts to load CIDs from `dist/ipfs.json` at runtime.
-- **Fallback Mechanism**: Uses default CIDs if the file is missing or unreadable.
+- Handles CID mapping for each environment (`datil-dev`, `datil-test`, `datil`)
+- Loads environment-specific CIDs from build output
+- Provides fallback CIDs for reliability
 
 ---
 
 ### 2. **`lit-action.ts`**
-Contains the main logic for executing a Lit Action to perform an ERC20 token transfer.
+Core logic for executing contract calls via Lit Actions.
 
 #### Key Features:
-- **PKP Info Retrieval**: Fetches PKP details (token ID, Ethereum address, public key) from the PubkeyRouter contract.
-- **Input Validation**: Validates inputs against the policy defined in the PKP Tool Registry.
-- **Gas Estimation**: Estimates gas limits and fees for the transaction.
-- **Transaction Creation**: Creates and signs the transaction using the PKP public key.
-- **Broadcasting**: Sends the signed transaction to the network.
+- Retrieves PKP (Programmable Key Pair) information
+- Validates contract calls against security policies
+- Blocks calls to permission-related contracts
+- Estimates transaction gas requirements
+- Signs and broadcasts transactions
+- Handles transaction receipts and confirmations
 
 ---
 
 ### 3. **`policy.ts`**
-Defines and validates the ERC20 transfer policy schema using Zod.
+Defines security policies for contract calls.
 
 #### Key Features:
-- **Policy Schema**: Validates policy fields like `erc20Decimals`, `maxAmount`, `allowedTokens`, and `allowedRecipients`.
-- **Encoding/Decoding**: Converts policies to and from ABI-encoded strings.
-- **Type Safety**: Uses Zod for robust validation and TypeScript for type inference.
+- Validates allowed contract addresses
+- Verifies function signatures
+- Enforces value limits for transactions
+- Implements policy encoding/decoding
+- Uses Zod for type-safe validation
 
 ---
 
 ### 4. **`tool.ts`**
-Configures the ERC20 transfer tool for different Lit networks.
+Main tool configuration and execution interface.
 
 #### Key Features:
-- **Parameter Validation**: Validates inputs like `pkpEthAddress`, `tokenIn`, `recipientAddress`, and `amountIn`.
-- **Network-Specific Tools**: Creates tools for `datil-dev`, `datil-test`, and `datil` environments.
-- **Policy Integration**: Integrates with the `ERC20TransferPolicy` for policy handling.
+- Configures contract call parameters
+- Validates input data and addresses
+- Supports multiple EVM networks
+- Integrates with policy validation
+- Provides error handling and logging
+
+---
+
+## Usage Example
+
+```typescript
+const tool = new ContractCallTool({
+    chain: "yellowstone",
+    chainId: "175188",
+    contractAddress: "0x...", // Target contract address
+    functionAbi: [], // ABI of the function to call
+    functionName: "exampleFunction", // Name of the function to call
+    functionArgs: [] // Arguments for the function call
+});
+
+const receipt = await tool.execute();
+```
+
+Note: This tool can sign and broadcast arbitrary EVM contract calls, except calls to permission or tool registry contracts.

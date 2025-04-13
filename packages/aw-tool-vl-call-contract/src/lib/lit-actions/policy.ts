@@ -6,8 +6,8 @@ import {
 
 declare global {
   const parentToolIpfsCid: string;
-  const pkpToolRegistryContractAddress: string;
-  const pkpTokenId: string;
+  const pkpToolRegistryContractChain: string;
+  const pkpEthAddress: string;
   const delegateeAddress: string;
   const contractInfo: {
     contractAddress: string;
@@ -21,26 +21,26 @@ declare global {
 
 (async () => {
   const pkpToolRegistryContract = await getPkpToolRegistryContract(
-    pkpToolRegistryContractAddress
+    pkpToolRegistryContractChain
   );
 
   const isDelegatee = await checkLitAuthAddressIsDelegatee(
     pkpToolRegistryContract,
-    pkpTokenId
+    pkpEthAddress
   );
 
   if (!isDelegatee) {
     throw new Error(
       `Session signer ${ethers.utils.getAddress(
         LitAuth.authSigAddress
-      )} is not a delegatee for PKP ${pkpTokenId}`
+      )} is not a delegatee for PKP ${pkpEthAddress}`
     );
   }
 
   // Request allowedChains along with the other policy parameters
   const policyParameters = await getPolicyParameters(
     pkpToolRegistryContract,
-    pkpTokenId,
+    pkpEthAddress,
     parentToolIpfsCid,
     delegateeAddress,
     ['maxAmount', 'allowedContracts', 'allowedFunctions', 'allowedChains']

@@ -4,6 +4,9 @@
   "include": [],
   "references": [
     {
+      "path": "../aw-tool-vl-decrypt"
+    },
+    {
       "path": "../aw-tool-vl-coin-transfer"
     },
     {

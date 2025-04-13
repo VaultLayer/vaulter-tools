@@ -10,9 +10,9 @@ library LibPKPToolRegistryPolicyBase {
     error EmptyPolicyIPFSCID();
     error ToolNotFound(string toolIpfsCid);
     error InvalidDelegatee();
-    error PolicyAlreadySet(uint256 pkpTokenId, string toolIpfsCid, address delegatee);
-    error NoPolicySet(uint256 pkpTokenId, string toolIpfsCid, address delegatee);
-    error PolicySameEnabledState(uint256 pkpTokenId, string toolIpfsCid, address delegatee);
+    error PolicyAlreadySet(address pkpEthAddress, string toolIpfsCid, address delegatee);
+    error NoPolicySet(address pkpEthAddress, string toolIpfsCid, address delegatee);
+    error PolicySameEnabledState(address pkpEthAddress, string toolIpfsCid, address delegatee);
 }
 
 /// @title PKP Tool Policy Base Contract
@@ -33,7 +33,7 @@ abstract contract PKPToolRegistryPolicyBase is PKPToolRegistryBase {
 
     /// @notice Internal function to set a policy for a tool and delegatee
     /// @param l The storage layout to use
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCid The IPFS CID of the tool
     /// @param delegatee The delegatee address
     /// @param policyIpfsCid The IPFS CID of the policy to set
@@ -42,22 +42,22 @@ abstract contract PKPToolRegistryPolicyBase is PKPToolRegistryBase {
     /// @custom:throws ToolNotFound if tool is not registered or enabled
     function _setToolPolicy(
         PKPToolRegistryStorage.Layout storage l,
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string calldata toolIpfsCid,
         address delegatee,
         string calldata policyIpfsCid,
         bool enablePolicy
-    ) internal virtual verifyToolExists(pkpTokenId, toolIpfsCid) {
+    ) internal virtual verifyToolExists(pkpEthAddress, toolIpfsCid) {
         if (delegatee == address(0)) revert LibPKPToolRegistryPolicyBase.InvalidDelegatee();
         if (bytes(toolIpfsCid).length == 0) revert LibPKPToolRegistryPolicyBase.EmptyIPFSCID();
         if (bytes(policyIpfsCid).length == 0) revert LibPKPToolRegistryPolicyBase.EmptyPolicyIPFSCID();
 
         bytes32 toolCidHash = keccak256(bytes(toolIpfsCid));
-        PKPToolRegistryStorage.ToolInfo storage tool = l.pkpStore[pkpTokenId].toolMap[toolCidHash];
+        PKPToolRegistryStorage.ToolInfo storage tool = l.pkpStore[pkpEthAddress].toolMap[toolCidHash];
 
         PKPToolRegistryStorage.Policy storage policy = tool.delegateeCustomPolicies[delegatee];
         if (tool.delegateesWithCustomPolicy.contains(delegatee)) {
-            revert LibPKPToolRegistryPolicyBase.PolicyAlreadySet(pkpTokenId, toolIpfsCid, delegatee);
+            revert LibPKPToolRegistryPolicyBase.PolicyAlreadySet(pkpEthAddress, toolIpfsCid, delegatee);
         }
 
         tool.delegateesWithCustomPolicy.add(delegatee);
@@ -69,25 +69,25 @@ abstract contract PKPToolRegistryPolicyBase is PKPToolRegistryBase {
 
     /// @notice Internal function to remove a policy for a tool and delegatee
     /// @param l The storage layout to use
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCid The IPFS CID of the tool
     /// @param delegatee The delegatee address
     /// @custom:throws EmptyIPFSCID if toolIpfsCid is empty
     /// @custom:throws NoPolicySet if attempting to remove a non-existent policy
     function _removeToolPolicy(
         PKPToolRegistryStorage.Layout storage l,
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string calldata toolIpfsCid,
         address delegatee
-    ) internal virtual verifyToolExists(pkpTokenId, toolIpfsCid) {
+    ) internal virtual verifyToolExists(pkpEthAddress, toolIpfsCid) {
         if (delegatee == address(0)) revert LibPKPToolRegistryPolicyBase.InvalidDelegatee();
         if (bytes(toolIpfsCid).length == 0) revert LibPKPToolRegistryPolicyBase.EmptyIPFSCID();
 
         bytes32 toolCidHash = keccak256(bytes(toolIpfsCid));
-        PKPToolRegistryStorage.ToolInfo storage tool = l.pkpStore[pkpTokenId].toolMap[toolCidHash];
+        PKPToolRegistryStorage.ToolInfo storage tool = l.pkpStore[pkpEthAddress].toolMap[toolCidHash];
 
         PKPToolRegistryStorage.Policy storage policy = tool.delegateeCustomPolicies[delegatee];
-        if (policy.policyIpfsCidHash == bytes32(0)) revert LibPKPToolRegistryPolicyBase.NoPolicySet(pkpTokenId, toolIpfsCid, delegatee);
+        if (policy.policyIpfsCidHash == bytes32(0)) revert LibPKPToolRegistryPolicyBase.NoPolicySet(pkpEthAddress, toolIpfsCid, delegatee);
         
         // Get all parameter hashes before we start cleaning up
         uint256 numParams = policy.parameterNameHashes.length();
@@ -113,7 +113,7 @@ abstract contract PKPToolRegistryPolicyBase is PKPToolRegistryBase {
 
     /// @notice Internal function to set the enabled status of a policy
     /// @param l The storage layout to use
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCid The IPFS CID of the tool
     /// @param delegatee The delegatee address
     /// @param enable Whether to enable or disable the policy
@@ -122,20 +122,20 @@ abstract contract PKPToolRegistryPolicyBase is PKPToolRegistryBase {
     /// @custom:throws ToolNotFound if tool is not registered or enabled
     function _setPolicyEnabled(
         PKPToolRegistryStorage.Layout storage l,
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string calldata toolIpfsCid,
         address delegatee,
         bool enable
-    ) internal virtual verifyToolExists(pkpTokenId, toolIpfsCid) {
+    ) internal virtual verifyToolExists(pkpEthAddress, toolIpfsCid) {
         if (delegatee == address(0)) revert LibPKPToolRegistryPolicyBase.InvalidDelegatee();
         if (bytes(toolIpfsCid).length == 0) revert LibPKPToolRegistryPolicyBase.EmptyIPFSCID();
 
         bytes32 toolCidHash = keccak256(bytes(toolIpfsCid));
-        PKPToolRegistryStorage.ToolInfo storage tool = l.pkpStore[pkpTokenId].toolMap[toolCidHash];
+        PKPToolRegistryStorage.ToolInfo storage tool = l.pkpStore[pkpEthAddress].toolMap[toolCidHash];
 
         PKPToolRegistryStorage.Policy storage policy = tool.delegateeCustomPolicies[delegatee];
-        if (policy.policyIpfsCidHash == bytes32(0)) revert LibPKPToolRegistryPolicyBase.NoPolicySet(pkpTokenId, toolIpfsCid, delegatee);
-        if (policy.enabled == enable) revert LibPKPToolRegistryPolicyBase.PolicySameEnabledState(pkpTokenId, toolIpfsCid, delegatee);
+        if (policy.policyIpfsCidHash == bytes32(0)) revert LibPKPToolRegistryPolicyBase.NoPolicySet(pkpEthAddress, toolIpfsCid, delegatee);
+        if (policy.enabled == enable) revert LibPKPToolRegistryPolicyBase.PolicySameEnabledState(pkpEthAddress, toolIpfsCid, delegatee);
         policy.enabled = enable;
     }
 } 

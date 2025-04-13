@@ -24,8 +24,6 @@ declare global {
 (async () => {
   try {
     console.log(`Using Lit Network: ${LIT_NETWORK}`);
-    console.log(`Using PKP Tool Registry Chain: ${PKP_TOOL_REGISTRY_CHAIN}`);
-    console.log(`Using PKP Tool Registry Address: ${PKP_TOOL_REGISTRY_ADDRESS}`);
     console.log(
       `Using Pubkey Router Address: ${NETWORK_CONFIG[LIT_NETWORK as keyof typeof NETWORK_CONFIG].pubkeyRouterAddress}`
     );
@@ -55,9 +53,9 @@ declare global {
       const delegateeAddress = ethers.utils.getAddress(LitAuth.authSigAddress);
       const toolIpfsCid = LitAuth.actionIpfsIds[0];
       const pkpToolRegistryContract = await getPkpToolRegistryContract(
-        PKP_TOOL_REGISTRY_ADDRESS,
-        PKP_TOOL_REGISTRY_CHAIN
+        authSig.chain,
       );
+      console.log(`Using PKP Tool Registry Contract: ${pkpToolRegistryContract}`);
       const pkp = await getPkpInfo(params.pkpEthAddress);
 
       const toolPolicy = await fetchToolPolicyFromRegistry(
@@ -78,8 +76,7 @@ declare global {
           ipfsId: toolPolicy.policyIpfsCid,
           params: {
             parentToolIpfsCid: toolIpfsCid,
-            pkpToolRegistryContractAddress: PKP_TOOL_REGISTRY_ADDRESS,
-            pkpToolRegistryContractChain: PKP_TOOL_REGISTRY_CHAIN,
+            pkpToolRegistryContractChain: authSig.chain,
             pkpEthAddress: pkp.ethAddress,
             delegateeAddress,
             toolParameters: params,
@@ -92,12 +89,14 @@ declare global {
       }
     }
 
-    const decryptedString = await decryptString(pkp.tokenId, PKP_TOOL_REGISTRY_CHAIN);
-    // Check if Decrypted starts with secretPrefix
-    if (!decryptedString.startsWith(params.secretPrefix)) {
-      throw new Error(
-        `Decrypted string must start with the secretPrefix: ${params.secretPrefix}`
-      );
+    const decryptedString = await decryptString(pkp.ethAddress, authSig.chain);
+    if (!isErc721Owner) {
+      // Check if Decrypted starts with secretPrefix
+      if (!decryptedString.startsWith(params.secretPrefix)) {
+        throw new Error(
+          `Decrypted string must start with the secretPrefix: ${params.secretPrefix}`
+        );
+      }
     }
     
     Lit.Actions.setResponse({

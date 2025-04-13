@@ -53,6 +53,9 @@
     },
     {
       "path": "./packages/aw-tool-vl-coin-transfer"
+    },
+    {
+      "path": "./packages/aw-tool-vl-decrypt"
     }
   ]
 }

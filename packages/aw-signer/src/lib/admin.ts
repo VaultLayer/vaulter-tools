@@ -579,13 +579,14 @@ export class Admin {
     if (!this.toolRegistryContract) {
       throw new Error('Tool policy manager not initialized');
     }
-
+    const pkpInfo = (
+      await this.getPkpByTokenId(pkpTokenId)
+    ).info
     const registeredTools = await getRegisteredToolsAndDelegatees(
       this.toolRegistryContract,
       this.litContracts,
-      (
-        await this.getPkpByTokenId(pkpTokenId)
-      ).info.tokenId
+      pkpInfo.tokenId,
+      pkpInfo.ethAddress
     );
 
     return registeredTools;

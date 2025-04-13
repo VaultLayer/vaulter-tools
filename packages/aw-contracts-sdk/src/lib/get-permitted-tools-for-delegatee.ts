@@ -137,13 +137,13 @@ const processRegistryTool = async (
  */
 export const getPermittedToolsForDelegatee = async (
   toolPolicyRegistryContract: ethers.Contract,
-  pkpTokenId: string,
+  pkpEthAddress: string,
   delegatee: string
 ): Promise<PermittedToolsResult> => {
   // Get tools permitted for this delegatee from registry contract
   const toolsInfo =
     await toolPolicyRegistryContract.getPermittedToolsForDelegatee(
-      pkpTokenId,
+      pkpEthAddress,
       delegatee
     );
 

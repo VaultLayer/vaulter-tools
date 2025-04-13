@@ -8,19 +8,12 @@ import "./diamond/interfaces/IERC173.sol";
 import "./diamond/libraries/LibDiamond.sol";
 import "./libraries/PKPToolRegistryStorage.sol";
 
-
-library LibPKPToolRegistry {
-    error InvalidPKPTokenId();
-}
-
 /// @title PKP Tool Registry Diamond
 /// @notice Core contract for managing programmable PKP tool policies using Lit Actions
 /// @dev Implements EIP-2535 Diamond Standard for upgradeable policy management
 /// @custom:security-contact security@litprotocol.com
 contract PKPToolRegistry {
-    /// @custom:throws InvalidPKPTokenId if _pkpNFT is the zero address
-    constructor(address _contractOwner, address _diamondCutFacet, address _pkpNFT) payable {
-        if (_pkpNFT == address(0)) revert LibPKPToolRegistry.InvalidPKPTokenId();
+    constructor(address _contractOwner, address _diamondCutFacet) payable {
         
         // Initialize diamond with owner and diamondCut facet
         LibDiamond.setContractOwner(_contractOwner);
@@ -36,10 +29,6 @@ contract PKPToolRegistry {
             functionSelectors: functionSelectors
         });
         LibDiamond.diamondCut(cut, address(0), "");
-        
-        // Initialize PKPToolRegistry storage
-        PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
-        l.pkpNftContract = _pkpNFT;
 
         // Initialize ERC165 data
         ds.supportedInterfaces[type(IERC165).interfaceId] = true;

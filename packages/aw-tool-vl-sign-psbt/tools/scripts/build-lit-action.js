@@ -14,7 +14,6 @@ async function buildFile(entryPoint, outfile, network, config) {
       define: {
         'process.env.NETWORK': `"${network}"`,
         LIT_NETWORK: `"${network}"`,
-        PKP_TOOL_REGISTRY_ADDRESS: `"${config.pkpToolRegistryAddress}"`,
       },
       inject: ['./buffer.shim.js'],
       target: ['deno1.0']

@@ -24,14 +24,14 @@ contract PKPToolRegistryLifecycleTest is Test, TestHelper {
         string[] memory toolIpfsCids = new string[](2);
         toolIpfsCids[0] = TEST_TOOL_CID;
         toolIpfsCids[1] = TEST_TOOL_CID_2;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Verify tools are registered and enabled
-        PKPToolRegistryToolFacet.ToolInfo[] memory registeredTools = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredTools(TEST_PKP_TOKEN_ID);
+        PKPToolRegistryToolFacet.ToolInfo[] memory registeredTools = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredTools(TEST_PKP_TOKEN_ADDRESS);
         assertEq(registeredTools.length, 2, "Wrong number of registered tools");
         
-        (bool isRegistered1, bool isEnabled1) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID);
-        (bool isRegistered2, bool isEnabled2) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ID, TEST_TOOL_CID_2);
+        (bool isRegistered1, bool isEnabled1) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID);
+        (bool isRegistered2, bool isEnabled2) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(TEST_PKP_TOKEN_ADDRESS, TEST_TOOL_CID_2);
         assertTrue(isRegistered1 && isEnabled1, "Tool 1 should be registered and enabled");
         assertTrue(isRegistered2 && isEnabled2, "Tool 2 should be registered and enabled");
 
@@ -39,13 +39,13 @@ contract PKPToolRegistryLifecycleTest is Test, TestHelper {
         address[] memory delegatees = new address[](2);
         delegatees[0] = TEST_DELEGATEE;
         delegatees[1] = TEST_DELEGATEE_2;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Verify delegatees are added with individual checks
-        address[] memory storedDelegatees = PKPToolRegistryDelegateeFacet(address(diamond)).getDelegatees(TEST_PKP_TOKEN_ID);
+        address[] memory storedDelegatees = PKPToolRegistryDelegateeFacet(address(diamond)).getDelegatees(TEST_PKP_TOKEN_ADDRESS);
         assertEq(storedDelegatees.length, 2, "Wrong number of delegatees");
-        bool isDelegatee1 = PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(TEST_PKP_TOKEN_ID, TEST_DELEGATEE);
-        bool isDelegatee2 = PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(TEST_PKP_TOKEN_ID, TEST_DELEGATEE_2);
+        bool isDelegatee1 = PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(TEST_PKP_TOKEN_ADDRESS, TEST_DELEGATEE);
+        bool isDelegatee2 = PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(TEST_PKP_TOKEN_ADDRESS, TEST_DELEGATEE_2);
         assertTrue(isDelegatee1, "First delegatee should be added");
         assertTrue(isDelegatee2, "Second delegatee should be added");
 
@@ -57,7 +57,7 @@ contract PKPToolRegistryLifecycleTest is Test, TestHelper {
         string[] memory delegateePolicies = new string[](1);
         delegateePolicies[0] = TEST_POLICY_CID_2;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             singleToolArray,
             singleDelegateeArray,
             delegateePolicies,
@@ -70,7 +70,7 @@ contract PKPToolRegistryLifecycleTest is Test, TestHelper {
         address[] memory queryDelegatees = new address[](1);
         queryDelegatees[0] = TEST_DELEGATEE;
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory toolPolicies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -86,7 +86,7 @@ contract PKPToolRegistryLifecycleTest is Test, TestHelper {
         parameterValues[1] = TEST_PARAM_VALUE_2;
 
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             parameterNames,
@@ -95,7 +95,7 @@ contract PKPToolRegistryLifecycleTest is Test, TestHelper {
 
         // Verify delegatee-specific parameters are set
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters = PKPToolRegistryPolicyParameterFacet(address(diamond)).getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -107,7 +107,7 @@ contract PKPToolRegistryLifecycleTest is Test, TestHelper {
 
         // Verify individual parameter retrieval
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters2 = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             parameterNames
@@ -117,14 +117,14 @@ contract PKPToolRegistryLifecycleTest is Test, TestHelper {
 
         // Step 5: Disable policies
         PKPToolRegistryPolicyFacet(address(diamond)).disableToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             singleToolArray,
             singleDelegateeArray
         );
 
         // Verify policies are disabled
         toolPolicies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -134,7 +134,7 @@ contract PKPToolRegistryLifecycleTest is Test, TestHelper {
         string[] memory paramsToRemove = new string[](1);
         paramsToRemove[0] = TEST_PARAM_NAME;
         PKPToolRegistryPolicyParameterFacet(address(diamond)).removeToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramsToRemove
@@ -142,7 +142,7 @@ contract PKPToolRegistryLifecycleTest is Test, TestHelper {
 
         // Verify parameters are removed
         parameters = PKPToolRegistryPolicyParameterFacet(address(diamond)).getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -151,17 +151,17 @@ contract PKPToolRegistryLifecycleTest is Test, TestHelper {
         assertEq(parameters[0].value, TEST_PARAM_VALUE_2, "Wrong remaining parameter value");
 
         // Step 7: Remove delegatees
-        PKPToolRegistryDelegateeFacet(address(diamond)).removeDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).removeDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Verify delegatees are removed
-        storedDelegatees = PKPToolRegistryDelegateeFacet(address(diamond)).getDelegatees(TEST_PKP_TOKEN_ID);
+        storedDelegatees = PKPToolRegistryDelegateeFacet(address(diamond)).getDelegatees(TEST_PKP_TOKEN_ADDRESS);
         assertEq(storedDelegatees.length, 0, "All delegatees should be removed");
 
         // Step 8: Remove tools
-        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Verify tools are removed
-        registeredTools = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredTools(TEST_PKP_TOKEN_ID);
+        registeredTools = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredTools(TEST_PKP_TOKEN_ADDRESS);
         assertEq(registeredTools.length, 0, "All tools should be removed");
 
         vm.stopPrank();

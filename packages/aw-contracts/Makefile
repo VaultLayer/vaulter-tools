@@ -5,7 +5,7 @@
 help: ## Display this help screen
 	@grep -h -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
-deploy-tool-registry: ## Deploy the PKP Tool Registry contract to all Datil networks
+deploy: ## Deploy the PKP Tool Registry contract to all Datil networks
 	@if [ -z "$(PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL)" ]; then \
 		echo "Error: PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL is not set in .env"; \
 		exit 1; \
@@ -14,27 +14,12 @@ deploy-tool-registry: ## Deploy the PKP Tool Registry contract to all Datil netw
 		echo "Error: PKP_TOOL_REGISTRY_DEPLOYER_PRIVATE_KEY is not set in .env"; \
 		exit 1; \
 	fi
-	@if [ -z "$(DATIL_DEV_PKP_NFT_CONTRACT_ADDRESS)" ]; then \
-		echo "Error: DATIL_DEV_PKP_NFT_CONTRACT_ADDRESS is not set in .env"; \
-		exit 1; \
-	fi
-	@if [ -z "$(DATIL_TEST_PKP_NFT_CONTRACT_ADDRESS)" ]; then \
-		echo "Error: DATIL_TEST_PKP_NFT_CONTRACT_ADDRESS is not set in .env"; \
-		exit 1; \
-	fi
-	@if [ -z "$(DATIL_PKP_NFT_CONTRACT_ADDRESS)" ]; then \
-		echo "Error: DATIL_PKP_NFT_CONTRACT_ADDRESS is not set in .env"; \
-		exit 1; \
-	fi
 	@echo "Deploying PKP Tool Policy Registry to $(PKP_TOOL_POLICY_REGISTRY_DEPLOYMENT_RPC_URL)..."
-	@echo "Using PKP NFT contracts:"
-	@echo "  Datil Dev:  $(DATIL_DEV_PKP_NFT_CONTRACT_ADDRESS)"
-	@echo "  Datil Test: $(DATIL_TEST_PKP_NFT_CONTRACT_ADDRESS)"
-	@echo "  Datil:      $(DATIL_PKP_NFT_CONTRACT_ADDRESS)"
 	@forge script script/DeployPKPToolRegistry.s.sol:DeployPKPToolRegistry -vvv \
 		--broadcast \
 		--private-key $(PKP_TOOL_REGISTRY_DEPLOYER_PRIVATE_KEY) \
-		--rpc-url $(PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL)
+		--rpc-url $(PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL) \
+		--ffi
 
 build: ## Build the contracts
 	forge build
@@ -52,77 +37,109 @@ test-match: ## Run tests matching a pattern. Usage: make test-match PATTERN=MyTe
 	fi
 	forge test --match-contract $(PATTERN) -vvv
 
-deploy-dev-erc20: ## Deploy the DevERC20 contract
-	@if [ -z "$(DEVERC20_DEPLOYMENT_RPC_URL)" ]; then \
-		echo "Error: DEVERC20_DEPLOYMENT_RPC_URL is not set in .env"; \
-		exit 1; \
-	fi
-	@echo "Deploying DevERC20 to $(DEVERC20_DEPLOYMENT_RPC_URL)..."
-	@forge script -vvv script/DeployDevERC20.s.sol:DeployDevERC20Script \
-		--rpc-url $(DEVERC20_DEPLOYMENT_RPC_URL) \
-		--broadcast \
-		--private-key $(DEVERC20_DEPLOYER_PRIVATE_KEY)
-
-mint-dev-erc20: ## Mint DevERC20 tokens for a recipient. Usage: make mint-dev-erc20 ADDR=0x... AMT=100 (in ether)
-	@if [ -z "$(DEVERC20_DEPLOYMENT_RPC_URL)" ]; then \
-		echo "Error: DEVERC20_DEPLOYMENT_RPC_URL is not set in .env"; \
-		exit 1; \
-	fi
-	@if [ -z "$(DEVERC20_CONTRACT_ADDRESS)" ]; then \
-		echo "Error: DEVERC20_CONTRACT_ADDRESS is not set in .env"; \
-		exit 1; \
-	fi
-	@if [ -z "$(ADDR)" ]; then \
-		echo "Error: ADDR parameter is required. Usage: make mint-dev-erc20 ADDR=0x... AMT=100 (in ether)"; \
-		exit 1; \
-	fi
-	@if [ -z "$(AMT)" ]; then \
-		echo "Error: AMT parameter is required. Usage: make mint-dev-erc20 ADDR=0x... AMT=100 (in ether)"; \
-		exit 1; \
-	fi
-	@echo "Converting $(AMT) ETH to wei..."
-	$(eval AMT_IN_WEI := $(shell cast --to-wei $(AMT) eth))
-	@echo "Minting $(AMT) tokens ($(AMT_IN_WEI) wei) for $(ADDR)..."
-	@forge clean
-	@forge build
-	@DEVERC20_MINT_RECIPIENT=$(ADDR) DEVERC20_MINT_AMOUNT=$(AMT_IN_WEI) forge script -vvv script/MintDevERC20.s.sol:MintDevERC20Script \
-		--rpc-url $(DEVERC20_DEPLOYMENT_RPC_URL) \
-		--broadcast \
-		--private-key $(DEVERC20_DEPLOYER_PRIVATE_KEY)
-
-dev-erc20-balance: ## Check DevERC20 balance for an address. Usage: make dev-erc20-balance ADDR=0x...
-	@if [ -z "$(DEVERC20_DEPLOYMENT_RPC_URL)" ]; then \
-		echo "Error: DEVERC20_DEPLOYMENT_RPC_URL is not set in .env"; \
-		exit 1; \
-	fi
-	@if [ -z "$(DEVERC20_CONTRACT_ADDRESS)" ]; then \
-		echo "Error: DEVERC20_CONTRACT_ADDRESS is not set in .env"; \
-		exit 1; \
-	fi
-	@if [ -z "$(ADDR)" ]; then \
-		echo "Error: ADDR parameter is required. Usage: make dev-erc20-balance ADDR=0x..."; \
-		exit 1; \
-	fi
-	@echo "Checking DevERC20 balance for $(ADDR) ..."
-	@cast call --json $(DEVERC20_CONTRACT_ADDRESS) \
-		"balanceOf(address)(uint256)" $(ADDR) \
-		--rpc-url $(DEVERC20_DEPLOYMENT_RPC_URL) \
-	| jq -r '.[0]' \
-	| xargs cast from-wei
-
 get-abis: ## Get human-readable ABIs for all facets
 	@echo "Getting ABI for PKPToolRegistryToolFacet..."
-	@forge inspect PKPToolRegistryToolFacet abi > out/PKPToolRegistryToolFacet.abi.json
+	@forge inspect PKPToolRegistryToolFacet abi --json > out/PKPToolRegistryToolFacet.abi.json
 	@echo "Getting ABI for PKPToolRegistryDelegateeFacet..."
-	@forge inspect PKPToolRegistryDelegateeFacet abi > out/PKPToolRegistryDelegateeFacet.abi.json
+	@forge inspect PKPToolRegistryDelegateeFacet abi --json > out/PKPToolRegistryDelegateeFacet.abi.json
 	@echo "Getting ABI for PKPToolRegistryPolicyFacet..."
-	@forge inspect PKPToolRegistryPolicyFacet abi > out/PKPToolRegistryPolicyFacet.abi.json
+	@forge inspect PKPToolRegistryPolicyFacet abi --json > out/PKPToolRegistryPolicyFacet.abi.json
 	@echo "Getting ABI for PKPToolRegistryPolicyParameterFacet..."
-	@forge inspect PKPToolRegistryPolicyParameterFacet abi > out/PKPToolRegistryPolicyParameterFacet.abi.json
+	@forge inspect PKPToolRegistryPolicyParameterFacet abi --json > out/PKPToolRegistryPolicyParameterFacet.abi.json
 	@echo "Getting ABI for DiamondCutFacet..."
-	@forge inspect DiamondCutFacet abi > out/DiamondCutFacet.abi.json
+	@forge inspect DiamondCutFacet abi --json > out/DiamondCutFacet.abi.json
 	@echo "Getting ABI for DiamondLoupeFacet..."
-	@forge inspect DiamondLoupeFacet abi > out/DiamondLoupeFacet.abi.json
+	@forge inspect DiamondLoupeFacet abi --json > out/DiamondLoupeFacet.abi.json
 	@echo "Getting ABI for OwnershipFacet..."
-	@forge inspect OwnershipFacet abi > out/OwnershipFacet.abi.json
+	@forge inspect OwnershipFacet abi --json > out/OwnershipFacet.abi.json
 	@echo "ABIs written to out/*.abi.json"
+
+flatten:
+	forge flatten src/PKPToolRegistry.sol > flat/PKPToolRegistryFlattened.sol
+	forge flatten src/diamond/facets/DiamondCutFacet.sol > flat/DiamondCutFacetFlattened.sol
+	forge flatten src/diamond/facets/DiamondLoupeFacet.sol > flat/DiamondLoupeFacetFlattened.sol
+	forge flatten src/diamond/facets/OwnershipFacet.sol > flat/OwnershipFacetFlattened.sol
+	forge flatten src/facets/PKPToolRegistryPolicyFacet.sol > flat/PKPToolRegistryPolicyFacetFlattened.sol
+	forge flatten src/facets/PKPToolRegistryToolFacet.sol > flat/PKPToolRegistryToolFacetFlattened.sol
+	forge flatten src/facets/PKPToolRegistryDelegateeFacet.sol > flat/PKPToolRegistryDelegateeFacetFlattened.sol
+	forge flatten src/facets/PKPToolRegistryPolicyParameterFacet.sol > flat/PKPToolRegistryPolicyParameterFacetFlattened.sol
+
+verify: ## Verify all
+	@if [ -z "$(PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL)" ]; then \
+		echo "Error: PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL is not set in .env"; \
+		exit 1; \
+	fi
+	@echo "Verifying PKPToolRegistry..."
+	forge verify-contract \
+		--chain-id $(CHAIN_ID) \
+		--compiler-version $(COMPILER_VERSION) \
+		--constructor-args $(PKP_TOOL_REGISTRY_CONSTRUCTOR_ARGS) \
+		--rpc-url $(PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL) \
+		--verifier custom \
+		--verifier-url $(PKP_TOOL_REGISTRY_VERIFY_URL) \
+		--verifier-api-key $(PKP_TOOL_REGISTRY_VERIFY_API_KEY) \
+		$(PKP_TOOL_REGISTRY_ADDRESS) \
+		src/PKPToolRegistry.sol:PKPToolRegistry
+
+	@echo "Verifying DiamondCutFacet..."
+	forge verify-contract \
+		--rpc-url $(PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL) \
+		--verifier custom \
+		--verifier-url $(PKP_TOOL_REGISTRY_VERIFY_URL) \
+		--verifier-api-key $(PKP_TOOL_REGISTRY_VERIFY_API_KEY) \
+		$(DIAMOND_CUT_FACET_ADDRESS) \
+		src/diamond/facets/DiamondCutFacet.sol:DiamondCutFacet
+
+	@echo "Verifying DiamondLoupeFacet..."
+	forge verify-contract \
+		--rpc-url $(PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL) \
+		--verifier custom \
+		--verifier-url $(PKP_TOOL_REGISTRY_VERIFY_URL) \
+		--verifier-api-key $(PKP_TOOL_REGISTRY_VERIFY_API_KEY) \
+		$(DIAMOND_LOUPE_FACET_ADDRESS) \
+		src/diamond/facets/DiamondLoupeFacet.sol:DiamondLoupeFacet
+
+	@echo "Verifying OwnershipFacet..."
+	forge verify-contract \
+		--rpc-url $(PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL) \
+		--verifier custom \
+		--verifier-url $(PKP_TOOL_REGISTRY_VERIFY_URL) \
+		--verifier-api-key $(PKP_TOOL_REGISTRY_VERIFY_API_KEY) \
+		$(OWNERSHIP_FACET_ADDRESS) \
+		src/diamond/facets/OwnershipFacet.sol:OwnershipFacet
+
+	@echo "Verifying PKPToolRegistryPolicyFacet..."
+	forge verify-contract \
+		--rpc-url $(PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL) \
+		--verifier custom \
+		--verifier-url $(PKP_TOOL_REGISTRY_VERIFY_URL) \
+		--verifier-api-key $(PKP_TOOL_REGISTRY_VERIFY_API_KEY) \
+		$(POLICY_FACET_ADDRESS) \
+		src/facets/PKPToolRegistryPolicyFacet.sol:PKPToolRegistryPolicyFacet
+
+	@echo "Verifying PKPToolRegistryToolFacet..."
+	forge verify-contract \
+		--rpc-url $(PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL) \
+		--verifier custom \
+		--verifier-url $(PKP_TOOL_REGISTRY_VERIFY_URL) \
+		--verifier-api-key $(PKP_TOOL_REGISTRY_VERIFY_API_KEY) \
+		$(TOOL_FACET_ADDRESS) \
+		src/facets/PKPToolRegistryToolFacet.sol:PKPToolRegistryToolFacet
+
+	@echo "Verifying PKPToolRegistryDelegateeFacet..."
+	forge verify-contract \
+		--rpc-url $(PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL) \
+		--verifier custom \
+		--verifier-url $(PKP_TOOL_REGISTRY_VERIFY_URL) \
+		--verifier-api-key $(PKP_TOOL_REGISTRY_VERIFY_API_KEY) \
+		$(DELEGATEE_FACET_ADDRESS) \
+		src/facets/PKPToolRegistryDelegateeFacet.sol:PKPToolRegistryDelegateeFacet
+
+	@echo "Verifying PKPToolRegistryPolicyParameterFacet..."
+	forge verify-contract \
+		--rpc-url $(PKP_TOOL_REGISTRY_DEPLOYMENT_RPC_URL) \
+		--verifier custom \
+		--verifier-url $(PKP_TOOL_REGISTRY_VERIFY_URL) \
+		--verifier-api-key $(PKP_TOOL_REGISTRY_VERIFY_API_KEY) \
+		$(POLICY_PARAMETER_FACET_ADDRESS) \
+		src/facets/PKPToolRegistryPolicyParameterFacet.sol:PKPToolRegistryPolicyParameterFacet

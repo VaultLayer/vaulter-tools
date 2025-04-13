@@ -51,3 +51,4 @@ test-output
 .law-signer-admin-storage
 .law-signer-delegatee-storage
 .law-cli-storage
+packages/aw-contracts/broadcast/*

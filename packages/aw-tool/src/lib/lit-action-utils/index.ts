@@ -5,7 +5,6 @@ declare global {
 
   // Injected by build script
   const LIT_NETWORK: string;
-  const PKP_TOOL_REGISTRY_ADDRESS: string;
 
   const ethers: {
     providers: {

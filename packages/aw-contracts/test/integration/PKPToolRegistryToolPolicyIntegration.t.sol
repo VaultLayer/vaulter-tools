@@ -14,8 +14,7 @@ import "../helpers/TestHelper.sol";
 contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
     using PKPToolRegistryStorage for PKPToolRegistryStorage.Layout;
 
-    uint256 constant PKP_TOKEN_ID = 1;
-    address constant PKP_OWNER = address(0x1234);
+    address PKP_OWNER;
     address constant DELEGATEE = address(0x5678);
     PKPToolRegistryToolFacet toolRegistryToolFacet;
     PKPToolRegistryPolicyFacet toolRegistryPolicyFacet;
@@ -38,16 +37,16 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         string[] memory toolIpfsCids = new string[](2);
         toolIpfsCids[0] = TEST_TOOL_CID;
         toolIpfsCids[1] = TEST_TOOL_CID_2;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Add delegatee
         address[] memory delegateesToAdd = new address[](2);
         delegateesToAdd[0] = TEST_DELEGATEE;
         delegateesToAdd[1] = TEST_DELEGATEE_2;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegateesToAdd);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegateesToAdd);
 
         // Permit tools for delegatees
-        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ID, toolIpfsCids, delegateesToAdd);
+        PKPToolRegistryToolFacet(address(diamond)).permitToolsForDelegatees(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, delegateesToAdd);
 
         // Set policy for first tool only
         string[] memory toolsForPolicy = new string[](1);
@@ -57,7 +56,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolsForPolicy,
             delegateesForPolicy,
             policyIpfsCids,
@@ -65,7 +64,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         );
 
         // Get registered tools and policies
-        PKPToolRegistryToolFacet.ToolInfoWithDelegateesAndPolicies[] memory toolsInfo = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredToolsAndDelegatees(TEST_PKP_TOKEN_ID);
+        PKPToolRegistryToolFacet.ToolInfoWithDelegateesAndPolicies[] memory toolsInfo = PKPToolRegistryToolFacet(address(diamond)).getAllRegisteredToolsAndDelegatees(TEST_PKP_TOKEN_ADDRESS);
 
         // Verify number of tools
         assertEq(toolsInfo.length, 2, "Wrong number of registered tools");
@@ -94,13 +93,13 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         string[] memory toolIpfsCids = new string[](2);
         toolIpfsCids[0] = TEST_TOOL_CID;
         toolIpfsCids[1] = TEST_TOOL_CID_2;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Add delegatee
         address[] memory delegateesToAdd = new address[](2);
         delegateesToAdd[0] = TEST_DELEGATEE;
         delegateesToAdd[1] = TEST_DELEGATEE_2;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegateesToAdd);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegateesToAdd);
 
         // Set policy for first tool only
         string[] memory toolsForPolicy = new string[](1);
@@ -110,7 +109,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolsForPolicy,
             delegateesForPolicy,
             policyIpfsCids,
@@ -119,7 +118,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Get tools with policies
         PKPToolRegistryToolFacet.ToolInfoWithDelegateesAndPolicies[] memory toolsWithPolicy = PKPToolRegistryToolFacet(address(diamond))
-            .getToolsWithPolicy(TEST_PKP_TOKEN_ID);
+            .getToolsWithPolicy(TEST_PKP_TOKEN_ADDRESS);
 
         // Verify results
         assertEq(toolsWithPolicy.length, 1, "Wrong number of tools with policy");
@@ -139,13 +138,13 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         string[] memory toolIpfsCids = new string[](2);
         toolIpfsCids[0] = TEST_TOOL_CID;
         toolIpfsCids[1] = TEST_TOOL_CID_2;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Add delegatee
         address[] memory delegateesToAdd = new address[](2);
         delegateesToAdd[0] = TEST_DELEGATEE;
         delegateesToAdd[1] = TEST_DELEGATEE_2;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegateesToAdd);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegateesToAdd);
 
         // Set policy for first tool only
         string[] memory toolsForPolicy = new string[](1);
@@ -155,7 +154,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolsForPolicy,
             delegateesForPolicy,
             policyIpfsCids,
@@ -164,7 +163,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
             // Get tools without policies
         PKPToolRegistryToolFacet.ToolInfoWithDelegatees[] memory toolsWithoutPolicy = PKPToolRegistryToolFacet(address(diamond))
-            .getToolsWithoutPolicy(TEST_PKP_TOKEN_ID);
+            .getToolsWithoutPolicy(TEST_PKP_TOKEN_ADDRESS);
 
         // Verify results
         assertEq(toolsWithoutPolicy.length, 1, "Wrong number of tools without policy");
@@ -183,20 +182,20 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         string[] memory toolIpfsCids = new string[](2);
         toolIpfsCids[0] = TEST_TOOL_CID;
         toolIpfsCids[1] = TEST_TOOL_CID_2;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Add delegatee
         address[] memory delegateesToAdd = new address[](2);
         delegateesToAdd[0] = TEST_DELEGATEE;
         delegateesToAdd[1] = TEST_DELEGATEE_2;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegateesToAdd);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegateesToAdd);
 
         // Set policies for tools
         string[] memory policyIpfsCids = new string[](2);
         policyIpfsCids[0] = TEST_POLICY_CID;
         policyIpfsCids[1] = TEST_POLICY_CID_2;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegateesToAdd,
             policyIpfsCids,
@@ -204,7 +203,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         );
 
         // Remove the delegatee
-        PKPToolRegistryDelegateeFacet(address(diamond)).removeDelegatees(TEST_PKP_TOKEN_ID, delegateesToAdd);
+        PKPToolRegistryDelegateeFacet(address(diamond)).removeDelegatees(TEST_PKP_TOKEN_ADDRESS, delegateesToAdd);
 
         // Verify policies were removed
         string[] memory queryTools = new string[](2);
@@ -214,7 +213,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         queryDelegatees[0] = TEST_DELEGATEE;
         queryDelegatees[1] = TEST_DELEGATEE_2;
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -233,18 +232,18 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         // Step 1: Register a tool
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Step 2: Add delegatee
         address[] memory delegatees = new address[](1);
         delegatees[0] = TEST_DELEGATEE;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Step 3: Set policy for the tool and delegatee
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -257,7 +256,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         bytes[] memory paramValues = new bytes[](1);
         paramValues[0] = abi.encode(1000);
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -265,7 +264,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         );
 
         // Step 5: Remove the tool
-        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // After removing tool, all policy queries should revert with ToolNotFound
         string[] memory queryTools = new string[](1);
@@ -274,17 +273,17 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         queryDelegatees[0] = TEST_DELEGATEE;
         vm.expectRevert(abi.encodeWithSignature("ToolNotFound(string)", TEST_TOOL_CID));
         PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
 
         // Step 6: Re-register the tool (note: skipping delegatee removal/re-adding)
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Step 7: Set policy again
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -293,7 +292,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // After re-registering tool, policies should be empty
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -302,7 +301,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameters are empty before setting them again
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parametersBeforeSet = PKPToolRegistryPolicyParameterFacet(address(diamond)).getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -310,7 +309,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Also verify using getToolPolicyParameters - this should return an empty array since the parameter doesn't exist
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory specificParamsBeforeSet = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames
@@ -319,7 +318,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Step 8: Try to set the same parameter again - this should succeed
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -328,7 +327,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameter was set correctly
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames
@@ -347,18 +346,18 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         // Step 1: Register a tool
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Step 2: Add delegatee
         address[] memory delegatees = new address[](1);
         delegatees[0] = TEST_DELEGATEE;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Step 3: Set policy for the tool and delegatee
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -371,7 +370,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         bytes[] memory paramValues = new bytes[](1);
         paramValues[0] = abi.encode(1000);
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -379,7 +378,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         );
 
         // Step 5: Remove the tool
-        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // After removing tool, all policy queries should revert with ToolNotFound
         string[] memory queryTools = new string[](1);
@@ -388,17 +387,17 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         queryDelegatees[0] = TEST_DELEGATEE;
         vm.expectRevert(abi.encodeWithSignature("ToolNotFound(string)", TEST_TOOL_CID));
         PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
 
         // Step 6: Re-register the tool (note: skipping delegatee removal/re-adding)
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Step 7: Set policy again
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -407,7 +406,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // After re-registering tool, policies should be empty
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -416,7 +415,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameters are empty before setting them again
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parametersBeforeSet = PKPToolRegistryPolicyParameterFacet(address(diamond)).getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -424,7 +423,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Also verify using getToolPolicyParameters - this should return an empty array since the parameter doesn't exist
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory specificParamsBeforeSet = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames
@@ -433,7 +432,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Step 8: Try to set the same parameter again - this should succeed
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -442,7 +441,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameter was set correctly
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames
@@ -461,18 +460,18 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         // First add a delegatee that will be kept throughout the test
         address[] memory delegatees = new address[](1);
         delegatees[0] = TEST_DELEGATEE;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Now register a tool
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Set policy for the tool and existing delegatee
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -485,7 +484,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         bytes[] memory paramValues = new bytes[](1);
         paramValues[0] = abi.encode(1000);
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -493,7 +492,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         );
 
         // Remove the tool (delegatee remains)
-        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ID, toolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).removeTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids);
 
         // Verify tool-related queries revert with ToolNotFound
         string[] memory queryTools = new string[](1);
@@ -502,17 +501,17 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         queryDelegatees[0] = TEST_DELEGATEE;
         vm.expectRevert(abi.encodeWithSignature("ToolNotFound(string)", TEST_TOOL_CID));
         PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
 
         // Re-register the same tool
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Set the policy again for the existing delegatee
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -521,7 +520,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify policy is set correctly
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -530,7 +529,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameters are empty
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parametersBeforeSet = PKPToolRegistryPolicyParameterFacet(address(diamond)).getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -538,7 +537,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Also verify using getToolPolicyParameters
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory specificParamsBeforeSet = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames
@@ -547,7 +546,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Set the same parameter again
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -556,7 +555,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameter was set correctly
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames
@@ -575,18 +574,18 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         // Step 1: Register a tool
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Step 2: Add delegatee
         address[] memory delegatees = new address[](1);
         delegatees[0] = TEST_DELEGATEE;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Step 3: Set policy for the tool and delegatee
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -599,7 +598,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         bytes[] memory paramValues = new bytes[](1);
         paramValues[0] = abi.encode(1000);
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -608,7 +607,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Step 5: Remove the policy
         PKPToolRegistryPolicyFacet(address(diamond)).removeToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees
         );
@@ -619,7 +618,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         address[] memory queryDelegatees = new address[](1);
         queryDelegatees[0] = TEST_DELEGATEE;
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -628,7 +627,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameters are empty
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parametersBeforeSet = PKPToolRegistryPolicyParameterFacet(address(diamond)).getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -636,7 +635,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Also verify using getToolPolicyParameters
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory specificParamsBeforeSet = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames
@@ -645,7 +644,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Step 6: Set policy again
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -654,7 +653,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Step 7: Try to set the same parameter again - this should succeed
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -663,7 +662,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameter was set correctly
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames
@@ -682,18 +681,18 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         // Step 1: Register a tool
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Step 2: Add delegatee
         address[] memory delegatees = new address[](1);
         delegatees[0] = TEST_DELEGATEE;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Step 3: Set policy for the tool and delegatee
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -706,7 +705,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         bytes[] memory paramValues = new bytes[](1);
         paramValues[0] = abi.encode(1000);
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -715,7 +714,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Step 5: Remove the parameter directly
         PKPToolRegistryPolicyParameterFacet(address(diamond)).removeToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames
@@ -723,7 +722,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameters are empty using getAllToolPolicyParameters
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parametersAfterRemoval = PKPToolRegistryPolicyParameterFacet(address(diamond)).getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -731,7 +730,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Also verify using getToolPolicyParameters
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory specificParamsAfterRemoval = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames
@@ -740,7 +739,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Step 6: Try to set the same parameter again - this should succeed
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -749,7 +748,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameter was set correctly
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parameters = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames
@@ -768,18 +767,18 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         // Step 1: Register a tool
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Step 2: Add delegatee
         address[] memory delegatees = new address[](1);
         delegatees[0] = TEST_DELEGATEE;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Step 3: Set policy for the tool and delegatee
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -796,7 +795,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         paramValues[1] = abi.encode(["0x1234", "0x5678"]);
         paramValues[2] = abi.encode(["0xabcd", "0xef01"]);
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -807,7 +806,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         string[] memory paramsToRemove = new string[](1);
         paramsToRemove[0] = "maxAmount";
         PKPToolRegistryPolicyParameterFacet(address(diamond)).removeToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramsToRemove
@@ -815,7 +814,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify only maxAmount was removed but others remain
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory remainingParams = PKPToolRegistryPolicyParameterFacet(address(diamond)).getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -825,7 +824,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         string[] memory queryMaxAmount = new string[](1);
         queryMaxAmount[0] = "maxAmount";
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory maxAmountParam = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             queryMaxAmount
@@ -837,7 +836,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         remainingParamsToRemove[0] = "allowedTokens";
         remainingParamsToRemove[1] = "allowedRecipients";
         PKPToolRegistryPolicyParameterFacet(address(diamond)).removeToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             remainingParamsToRemove
@@ -845,7 +844,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify all parameters are now removed
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory finalParams = PKPToolRegistryPolicyParameterFacet(address(diamond)).getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -853,7 +852,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Step 7: Try to set all parameters again - this should succeed
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -862,7 +861,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify all parameters were set correctly
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory finalSetParams = PKPToolRegistryPolicyParameterFacet(address(diamond)).getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -878,18 +877,18 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         // Step 1: Register a tool
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = TEST_TOOL_CID;
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ID, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(TEST_PKP_TOKEN_ADDRESS, toolIpfsCids, true);
 
         // Step 2: Add delegatee
         address[] memory delegatees = new address[](1);
         delegatees[0] = TEST_DELEGATEE;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Step 3: Set policy for the tool and delegatee
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -906,7 +905,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         paramValues[1] = abi.encode(["0x1234", "0x5678"]);
         paramValues[2] = abi.encode(["0xabcd", "0xef01"]);
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -914,14 +913,14 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         );
 
         // Step 5: Remove the delegatee
-        PKPToolRegistryDelegateeFacet(address(diamond)).removeDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).removeDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Step 6: Add the delegatee back
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ID, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(TEST_PKP_TOKEN_ADDRESS, delegatees);
 
         // Step 7: Set policy again
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -930,7 +929,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameters are empty before setting them again
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parametersBeforeSet = PKPToolRegistryPolicyParameterFacet(address(diamond)).getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -941,7 +940,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
             string[] memory queryParam = new string[](1);
             queryParam[0] = paramNames[i];
             PKPToolRegistryPolicyParameterFacet.Parameter[] memory specificParam = PKPToolRegistryPolicyParameterFacet(address(diamond)).getToolPolicyParameters(
-                TEST_PKP_TOKEN_ID,
+                TEST_PKP_TOKEN_ADDRESS,
                 TEST_TOOL_CID,
                 TEST_DELEGATEE,
                 queryParam
@@ -951,7 +950,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Step 8: Try to set the same parameters again - this should succeed
         PKPToolRegistryPolicyParameterFacet(address(diamond)).setToolPolicyParametersForDelegatee(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE,
             paramNames,
@@ -960,7 +959,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify all parameters were set correctly
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory finalParams = PKPToolRegistryPolicyParameterFacet(address(diamond)).getAllToolPolicyParameters(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             TEST_TOOL_CID,
             TEST_DELEGATEE
         );
@@ -971,30 +970,31 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
     /// @notice Test that policy parameters are properly cleaned up when removing a delegatee
     function test_policyParameterCleanupOnUnpermitTool() public {
+        PKP_OWNER = deployer;
         // Register tool
         string[] memory toolCids = new string[](1);
         toolCids[0] = TEST_TOOL_CID;
         vm.prank(deployer);
-        toolRegistryToolFacet.registerTools(PKP_TOKEN_ID, toolCids, true);
+        toolRegistryToolFacet.registerTools(PKP_OWNER, toolCids, true);
 
         // Add delegatee
         address[] memory delegatees = new address[](1);
         delegatees[0] = DELEGATEE;
         vm.prank(deployer);
-        toolRegistryDelegateeFacet.addDelegatees(PKP_TOKEN_ID, delegatees);
+        toolRegistryDelegateeFacet.addDelegatees(PKP_OWNER, delegatees);
 
         // Permit tool for delegatee
         string[] memory toolsToPermit = new string[](1);
         toolsToPermit[0] = TEST_TOOL_CID;
         vm.prank(deployer);
-        toolRegistryToolFacet.permitToolsForDelegatees(PKP_TOKEN_ID, toolsToPermit, delegatees);
+        toolRegistryToolFacet.permitToolsForDelegatees(PKP_OWNER, toolsToPermit, delegatees);
 
         // Set policy for tool and delegatee
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = TEST_POLICY_CID;
         vm.prank(deployer);
         toolRegistryPolicyFacet.setToolPoliciesForDelegatees(
-            PKP_TOKEN_ID,
+            PKP_OWNER,
             toolsToPermit,
             delegatees,
             policyIpfsCids,
@@ -1008,7 +1008,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         paramValues[0] = abi.encode(uint256(100));
         vm.prank(deployer);
         toolRegistryPolicyParameterFacet.setToolPolicyParametersForDelegatee(
-            PKP_TOKEN_ID,
+            PKP_OWNER,
             TEST_TOOL_CID,
             DELEGATEE,
             paramNames,
@@ -1017,7 +1017,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameter was set
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parametersBeforeUnpermit = toolRegistryPolicyParameterFacet.getToolPolicyParameters(
-            PKP_TOKEN_ID,
+            PKP_OWNER,
             TEST_TOOL_CID,
             DELEGATEE,
             paramNames
@@ -1027,11 +1027,11 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Unpermit tool for delegatee
         vm.prank(deployer);
-        toolRegistryToolFacet.unpermitToolsForDelegatees(PKP_TOKEN_ID, toolsToPermit, delegatees);
+        toolRegistryToolFacet.unpermitToolsForDelegatees(PKP_OWNER, toolsToPermit, delegatees);
 
         // Verify parameters are cleaned up
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parametersAfterUnpermit = toolRegistryPolicyParameterFacet.getToolPolicyParameters(
-            PKP_TOKEN_ID,
+            PKP_OWNER,
             TEST_TOOL_CID,
             DELEGATEE,
             paramNames
@@ -1040,12 +1040,12 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Re-permit tool for delegatee
         vm.prank(deployer);
-        toolRegistryToolFacet.permitToolsForDelegatees(PKP_TOKEN_ID, toolsToPermit, delegatees);
+        toolRegistryToolFacet.permitToolsForDelegatees(PKP_OWNER, toolsToPermit, delegatees);
 
         // Set policy again
         vm.prank(deployer);
         toolRegistryPolicyFacet.setToolPoliciesForDelegatees(
-            PKP_TOKEN_ID,
+            PKP_OWNER,
             toolsToPermit,
             delegatees,
             policyIpfsCids,
@@ -1055,7 +1055,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
         // Verify we can set the same parameter again
         vm.prank(deployer);
         toolRegistryPolicyParameterFacet.setToolPolicyParametersForDelegatee(
-            PKP_TOKEN_ID,
+            PKP_OWNER,
             TEST_TOOL_CID,
             DELEGATEE,
             paramNames,
@@ -1064,7 +1064,7 @@ contract PKPToolRegistryToolPolicyIntegrationTest is Test, TestHelper {
 
         // Verify parameter was set again
         PKPToolRegistryPolicyParameterFacet.Parameter[] memory parametersAfterReset = toolRegistryPolicyParameterFacet.getToolPolicyParameters(
-            PKP_TOKEN_ID,
+            PKP_OWNER,
             TEST_TOOL_CID,
             DELEGATEE,
             paramNames

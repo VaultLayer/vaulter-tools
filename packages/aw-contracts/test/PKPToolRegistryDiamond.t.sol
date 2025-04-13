@@ -20,7 +20,6 @@ import "../src/libraries/PKPToolRegistryStorage.sol";
 import { LibDiamond, NotContractOwner } from "../src/diamond/libraries/LibDiamond.sol";
 import { LibPKPToolRegistryToolFacet } from "../src/facets/PKPToolRegistryToolFacet.sol";
 import { LibPKPToolRegistryBase } from "../src/abstract/PKPToolRegistryBase.sol";
-import "./mocks/MockPKPNFT.sol";
 import "./helpers/TestHelper.sol";
 
 /// @title PKP Tool Registry Diamond Test
@@ -125,11 +124,14 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
     function test_storageLayout() public {
         vm.startPrank(deployer);
         
+        address pkpAddress1 = deployer;
+        address pkpAddress2 = makeAddr("pkpAddress2");
+        
         // 1. Set up initial state with multiple PKPs, tools, and policies
         string[] memory toolIpfsCids = new string[](2);
         toolIpfsCids[0] = "test-tool-1";
         toolIpfsCids[1] = "test-tool-2";
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(1, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(pkpAddress1, toolIpfsCids, true);
         
         address delegatee1 = makeAddr("delegatee1");
         address delegatee2 = makeAddr("delegatee2");
@@ -138,15 +140,15 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
         delegatees[1] = delegatee2;
         
         // Set up second PKP
-        mockPkpNft.setOwner(2, deployer);
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(1, delegatees);
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(2, delegatees);
-        
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(pkpAddress1, delegatees);
+        vm.startPrank(pkpAddress2);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(pkpAddress2, delegatees);
+        vm.startPrank(deployer);
         string[] memory policyIpfsCids = new string[](2);
         policyIpfsCids[0] = "policy-1";
         policyIpfsCids[1] = "policy-2";
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            1,
+            pkpAddress1,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -154,8 +156,10 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
         );
         
         // Register tools for second PKP
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(2, toolIpfsCids, true);
-
+        vm.startPrank(pkpAddress2);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(pkpAddress2, toolIpfsCids, true);
+        vm.startPrank(deployer);
+        
         // 2. Deploy new facet version
         PKPToolRegistryPolicyFacet newPolicyFacet = new PKPToolRegistryPolicyFacet();
         IDiamond.FacetCut[] memory cut = new IDiamond.FacetCut[](1);
@@ -167,13 +171,13 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
         IDiamondCut(address(diamond)).diamondCut(cut, address(0), "");
 
         // 3. Verify all storage values are maintained after upgrade
-        (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(1, toolIpfsCids[0]);
+        (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(pkpAddress1, toolIpfsCids[0]);
         assertTrue(isRegistered && isEnabled, "Tool 1 storage corrupted");
-        (isRegistered, isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(1, toolIpfsCids[1]);
+        (isRegistered, isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(pkpAddress1, toolIpfsCids[1]);
         assertTrue(isRegistered && isEnabled, "Tool 2 storage corrupted");
         
-        assertTrue(PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(1, delegatee1), "Delegatee 1 storage corrupted");
-        assertTrue(PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(2, delegatee2), "Delegatee 2 storage corrupted");
+        assertTrue(PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(pkpAddress1, delegatee1), "Delegatee 1 storage corrupted");
+        assertTrue(PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(pkpAddress2, delegatee2), "Delegatee 2 storage corrupted");
         
         string[] memory queryTools = new string[](2);
         queryTools[0] = toolIpfsCids[0];
@@ -183,7 +187,7 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
         queryDelegatees[1] = delegatee2;
         
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -204,21 +208,21 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
     /// @notice Test complete upgrade scenario including state preservation
     function test_completeUpgrade() public {
         vm.startPrank(deployer);
-        
+        address pkpAddress1 = deployer;
         // 1. Set up complex initial state
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = "upgrade-test-tool";
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(1, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(pkpAddress1, toolIpfsCids, true);
         
         address delegatee = makeAddr("upgrade-test-delegatee");
         address[] memory delegatees = new address[](1);
         delegatees[0] = delegatee;
-        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(1, delegatees);
+        PKPToolRegistryDelegateeFacet(address(diamond)).addDelegatees(pkpAddress1, delegatees);
         
         string[] memory policyIpfsCids = new string[](1);
         policyIpfsCids[0] = "upgrade-test-policy";
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            1,
+            pkpAddress1,
             toolIpfsCids,
             delegatees,
             policyIpfsCids,
@@ -236,9 +240,9 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
         IDiamondCut(address(diamond)).diamondCut(cut, address(0), "");
         
         // 3. Verify state preservation
-        (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(1, toolIpfsCids[0]);
+        (bool isRegistered, bool isEnabled) = PKPToolRegistryToolFacet(address(diamond)).isToolRegistered(pkpAddress1, toolIpfsCids[0]);
         assertTrue(isRegistered && isEnabled, "Tool registration not preserved");
-        assertTrue(PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(1, delegatee), "Delegatee not preserved");
+        assertTrue(PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(pkpAddress1, delegatee), "Delegatee not preserved");
         
         string[] memory queryTools = new string[](1);
         queryTools[0] = toolIpfsCids[0];
@@ -246,7 +250,7 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
         queryDelegatees[0] = delegatee;
         
         PKPToolRegistryPolicyFacet.ToolPolicy[] memory policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -256,7 +260,7 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
         
         // 4. Test new functionality after upgrade
         policies = PKPToolRegistryPolicyFacet(address(diamond)).getToolPoliciesForDelegatees(
-            TEST_PKP_TOKEN_ID,
+            TEST_PKP_TOKEN_ADDRESS,
             queryTools,
             queryDelegatees
         );
@@ -274,16 +278,16 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
     /// @notice Test error cases for diamond operations
     function test_errorCases() public {
         vm.startPrank(deployer);
-        
+        address pkpAddress1 = deployer;
         // Test empty inputs
         string[] memory emptyToolIpfsCids = new string[](1);
         emptyToolIpfsCids[0] = "";
         vm.expectRevert(LibPKPToolRegistryToolFacet.EmptyIPFSCID.selector);
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(1, emptyToolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(pkpAddress1, emptyToolIpfsCids, true);
         
         string[] memory noTools = new string[](0);
         vm.expectRevert(LibPKPToolRegistryToolFacet.EmptyIPFSCID.selector);
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(1, noTools, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(pkpAddress1, noTools, true);
 
         // Test non-existent resources
         string[] memory nonExistentTools = new string[](1);
@@ -297,7 +301,7 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
         
         vm.expectRevert(abi.encodeWithSelector(LibPKPToolRegistryToolFacet.ToolNotFound.selector, "non-existent-tool"));
         PKPToolRegistryPolicyFacet(address(diamond)).setToolPoliciesForDelegatees(
-            1,
+            pkpAddress1,
             nonExistentTools,
             delegatees,
             policyIpfsCids,
@@ -306,20 +310,20 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
 
         // Test invalid operations
         vm.expectRevert(LibPKPToolRegistryToolFacet.EmptyIPFSCID.selector);
-        PKPToolRegistryToolFacet(address(diamond)).removeTools(1, noTools);
+        PKPToolRegistryToolFacet(address(diamond)).removeTools(pkpAddress1, noTools);
 
         vm.expectRevert(LibPKPToolRegistryToolFacet.EmptyIPFSCID.selector);
-        PKPToolRegistryToolFacet(address(diamond)).removeTools(1, emptyToolIpfsCids);
+        PKPToolRegistryToolFacet(address(diamond)).removeTools(pkpAddress1, emptyToolIpfsCids);
         
         // Test non-existent delegatee operations
         address nonExistentDelegateePure = makeAddr("non-existent-delegatee-pure");
-        assertFalse(PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(1, nonExistentDelegateePure), "Delegatee should not exist");
+        assertFalse(PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(pkpAddress1, nonExistentDelegateePure), "Delegatee should not exist");
         
         address[] memory nonExistentDelegateesArray = new address[](1);
         nonExistentDelegateesArray[0] = nonExistentDelegateePure;
-        vm.expectRevert(abi.encodeWithSelector(LibPKPToolRegistryDelegateeFacet.DelegateeNotFound.selector, 1, nonExistentDelegateePure));
-        PKPToolRegistryDelegateeFacet(address(diamond)).removeDelegatees(1, nonExistentDelegateesArray);
-        assertFalse(PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(1, nonExistentDelegateePure), "Delegatee should still not exist");
+        vm.expectRevert(abi.encodeWithSelector(LibPKPToolRegistryDelegateeFacet.DelegateeNotFound.selector, pkpAddress1, nonExistentDelegateePure));
+        PKPToolRegistryDelegateeFacet(address(diamond)).removeDelegatees(pkpAddress1, nonExistentDelegateesArray);
+        assertFalse(PKPToolRegistryDelegateeFacet(address(diamond)).isPkpDelegatee(pkpAddress1, nonExistentDelegateePure), "Delegatee should still not exist");
 
         vm.stopPrank();
 
@@ -329,7 +333,7 @@ contract PKPToolRegistryDiamondTest is Test, TestHelper {
         string[] memory toolIpfsCids = new string[](1);
         toolIpfsCids[0] = "unauthorized-test-tool";
         vm.expectRevert(LibPKPToolRegistryBase.NotPKPOwner.selector);
-        PKPToolRegistryToolFacet(address(diamond)).registerTools(1, toolIpfsCids, true);
+        PKPToolRegistryToolFacet(address(diamond)).registerTools(pkpAddress1, toolIpfsCids, true);
         vm.stopPrank();
     }
 

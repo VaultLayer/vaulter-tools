@@ -11,6 +11,9 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
+      "path": "../aw-tool-vl-decrypt/tsconfig.lib.json"
+    },
+    {
       "path": "../aw-tool-vl-coin-transfer/tsconfig.lib.json"
     },
     {

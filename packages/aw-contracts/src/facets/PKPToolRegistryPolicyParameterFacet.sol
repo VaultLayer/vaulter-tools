@@ -13,8 +13,8 @@ library LibPKPToolRegistryPolicyParameterFacet {
     error ToolNotFound(string toolIpfsCid);
     error InvalidPolicyParameters();
 
-    event PolicyParametersSet(uint256 indexed pkpTokenId, string toolIpfsCids, address delegatee, string[] parameterNames, bytes[] parameterValues);
-    event PolicyParametersRemoved(uint256 indexed pkpTokenId, string toolIpfsCids, address delegatee, string[] parameterNames);
+    event PolicyParametersSet(address indexed pkpEthAddress, string toolIpfsCids, address delegatee, string[] parameterNames, bytes[] parameterValues);
+    event PolicyParametersRemoved(address indexed pkpEthAddress, string toolIpfsCids, address delegatee, string[] parameterNames);
 }
 
 /// @title PKP Tool Policy Parameter Facet
@@ -32,7 +32,7 @@ contract PKPToolRegistryPolicyParameterFacet is PKPToolRegistryPolicyParametersB
 
     /// @notice Get specific parameter values for a tool and delegatee
     /// @dev Returns an array of Parameter structs containing names and values
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCid The IPFS CID of the tool
     /// @param delegatee The delegatee address to get the parameters for (cannot be zero address)
     /// @param parameterNames The names of the parameters to get
@@ -40,18 +40,18 @@ contract PKPToolRegistryPolicyParameterFacet is PKPToolRegistryPolicyParametersB
     /// @custom:throws InvalidDelegatee if delegatee is the zero address
     /// @custom:throws ToolNotFound if tool is not registered or enabled
     function getToolPolicyParameters(
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string calldata toolIpfsCid,
         address delegatee,
         string[] calldata parameterNames
-    ) external view verifyToolExists(pkpTokenId, toolIpfsCid) returns (Parameter[] memory parameters) {
+    ) external view verifyToolExists(pkpEthAddress, toolIpfsCid) returns (Parameter[] memory parameters) {
         if (delegatee == address(0)) revert LibPKPToolRegistryPolicyParameterFacet.InvalidDelegatee();
         if (bytes(toolIpfsCid).length == 0) revert LibPKPToolRegistryPolicyParameterFacet.EmptyIPFSCID();
         if (parameterNames.length == 0) revert LibPKPToolRegistryPolicyParameterFacet.InvalidPolicyParameters();
         
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
         bytes32 toolCidHash = keccak256(bytes(toolIpfsCid));
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
         PKPToolRegistryStorage.ToolInfo storage toolInfo = pkpData.toolMap[toolCidHash];
         PKPToolRegistryStorage.Policy storage policy = toolInfo.delegateeCustomPolicies[delegatee];
         
@@ -81,17 +81,17 @@ contract PKPToolRegistryPolicyParameterFacet is PKPToolRegistryPolicyParametersB
 
     /// @notice Get all registered parameter names and their values for a specific tool and delegatee
     /// @dev Parameters are stored as hashed values but returned as original strings
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCid The IPFS CID of the tool
     /// @param delegatee The delegatee address to get parameters for (cannot be zero address)
     /// @return parameters Array of Parameter structs containing names and values
     /// @custom:throws InvalidDelegatee if delegatee is the zero address
     /// @custom:throws ToolNotFound if tool is not registered or enabled
     function getAllToolPolicyParameters(
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string calldata toolIpfsCid,
         address delegatee
-    ) external view verifyToolExists(pkpTokenId, toolIpfsCid) returns (
+    ) external view verifyToolExists(pkpEthAddress, toolIpfsCid) returns (
         Parameter[] memory parameters
     ) {
         if (delegatee == address(0)) revert LibPKPToolRegistryPolicyParameterFacet.InvalidDelegatee();
@@ -99,7 +99,7 @@ contract PKPToolRegistryPolicyParameterFacet is PKPToolRegistryPolicyParametersB
         
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
         bytes32 toolCidHash = keccak256(bytes(toolIpfsCid));
-        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpTokenId];
+        PKPToolRegistryStorage.PKPData storage pkpData = l.pkpStore[pkpEthAddress];
         PKPToolRegistryStorage.ToolInfo storage toolInfo = pkpData.toolMap[toolCidHash];
         PKPToolRegistryStorage.Policy storage policy = toolInfo.delegateeCustomPolicies[delegatee];
         
@@ -118,7 +118,7 @@ contract PKPToolRegistryPolicyParameterFacet is PKPToolRegistryPolicyParametersB
 
     /// @notice Set parameters for a specific tool and delegatee
     /// @dev Only callable by PKP owner. Stores both parameter names and values
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCid The IPFS CID of the tool
     /// @param delegatee The delegatee address to set the parameters for (cannot be zero address)
     /// @param parameterNames The names of the parameters to set
@@ -128,19 +128,19 @@ contract PKPToolRegistryPolicyParameterFacet is PKPToolRegistryPolicyParametersB
     /// @custom:throws NotPKPOwner if caller is not the PKP owner
     /// @custom:throws ToolNotFound if tool is not registered or enabled
     function setToolPolicyParametersForDelegatee(
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string calldata toolIpfsCid,
         address delegatee,
         string[] calldata parameterNames,
         bytes[] calldata parameterValues
-    ) external onlyPKPOwner(pkpTokenId) verifyToolExists(pkpTokenId, toolIpfsCid) {
+    ) external onlyPKPOwner(pkpEthAddress) verifyToolExists(pkpEthAddress, toolIpfsCid) {
         if (delegatee == address(0)) revert LibPKPToolRegistryPolicyParameterFacet.InvalidDelegatee();
         if (bytes(toolIpfsCid).length == 0) revert LibPKPToolRegistryPolicyParameterFacet.EmptyIPFSCID();
         if (parameterNames.length != parameterValues.length) revert LibPKPToolRegistryPolicyParameterFacet.ArrayLengthMismatch();
 
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
         bytes32 hashedCid = keccak256(bytes(toolIpfsCid));
-        PKPToolRegistryStorage.Policy storage policy = l.pkpStore[pkpTokenId].toolMap[hashedCid].delegateeCustomPolicies[delegatee];
+        PKPToolRegistryStorage.Policy storage policy = l.pkpStore[pkpEthAddress].toolMap[hashedCid].delegateeCustomPolicies[delegatee];
 
         for (uint256 i = 0; i < parameterNames.length;) {
             _setParameter(l, policy, parameterNames[i], parameterValues[i]);
@@ -148,7 +148,7 @@ contract PKPToolRegistryPolicyParameterFacet is PKPToolRegistryPolicyParametersB
         }
 
         emit LibPKPToolRegistryPolicyParameterFacet.PolicyParametersSet(
-            pkpTokenId,
+            pkpEthAddress,
             toolIpfsCid,
             delegatee,
             parameterNames,
@@ -158,7 +158,7 @@ contract PKPToolRegistryPolicyParameterFacet is PKPToolRegistryPolicyParametersB
 
     /// @notice Remove parameters for a specific tool and delegatee
     /// @dev Only callable by PKP owner. Removes both parameter names and values
-    /// @param pkpTokenId The PKP token ID
+    /// @param pkpEthAddress The PKP Address
     /// @param toolIpfsCid The IPFS CID of the tool
     /// @param delegatee The delegatee address to remove the parameters for (cannot be zero address)
     /// @param parameterNames The names of the parameters to remove
@@ -166,18 +166,18 @@ contract PKPToolRegistryPolicyParameterFacet is PKPToolRegistryPolicyParametersB
     /// @custom:throws NotPKPOwner if caller is not the PKP owner
     /// @custom:throws ToolNotFound if tool is not registered or enabled
     function removeToolPolicyParametersForDelegatee(
-        uint256 pkpTokenId,
+        address pkpEthAddress,
         string calldata toolIpfsCid,
         address delegatee,
         string[] calldata parameterNames
-    ) external onlyPKPOwner(pkpTokenId) verifyToolExists(pkpTokenId, toolIpfsCid) {
+    ) external onlyPKPOwner(pkpEthAddress) verifyToolExists(pkpEthAddress, toolIpfsCid) {
         if (delegatee == address(0)) revert LibPKPToolRegistryPolicyParameterFacet.InvalidDelegatee();
         if (parameterNames.length == 0) revert LibPKPToolRegistryPolicyParameterFacet.InvalidPolicyParameters();
         if (bytes(toolIpfsCid).length == 0) revert LibPKPToolRegistryPolicyParameterFacet.EmptyIPFSCID();
 
         PKPToolRegistryStorage.Layout storage l = PKPToolRegistryStorage.layout();
         bytes32 hashedCid = keccak256(bytes(toolIpfsCid));
-        PKPToolRegistryStorage.Policy storage policy = l.pkpStore[pkpTokenId].toolMap[hashedCid].delegateeCustomPolicies[delegatee];
+        PKPToolRegistryStorage.Policy storage policy = l.pkpStore[pkpEthAddress].toolMap[hashedCid].delegateeCustomPolicies[delegatee];
 
         for (uint256 i = 0; i < parameterNames.length;) {
             _removeParameter(policy, parameterNames[i]);
@@ -185,7 +185,7 @@ contract PKPToolRegistryPolicyParameterFacet is PKPToolRegistryPolicyParametersB
         }
 
         emit LibPKPToolRegistryPolicyParameterFacet.PolicyParametersRemoved(
-            pkpTokenId,
+            pkpEthAddress,
             toolIpfsCid,
             delegatee,
             parameterNames

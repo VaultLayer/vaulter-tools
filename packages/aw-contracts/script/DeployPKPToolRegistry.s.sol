@@ -22,9 +22,6 @@ import "../src/diamond/interfaces/IDiamond.sol";
 /// @notice Foundry script for deploying the PKP Tool Registry Diamond to multiple networks
 /// @dev Uses environment variables for private key and PKP NFT contract addresses
 /// @custom:env PKP_TOOL_REGISTRY_DEPLOYER_PRIVATE_KEY - Private key of the deployer
-/// @custom:env DATIL_DEV_PKP_NFT_CONTRACT_ADDRESS - PKP NFT contract address on Datil Dev
-/// @custom:env DATIL_TEST_PKP_NFT_CONTRACT_ADDRESS - PKP NFT contract address on Datil Test
-/// @custom:env DATIL_PKP_NFT_CONTRACT_ADDRESS - PKP NFT contract address on Datil
 contract DeployPKPToolRegistry is Script {
     /// @notice Error thrown when required environment variables are missing
     error MissingEnvironmentVariable(string name);
@@ -51,21 +48,21 @@ contract DeployPKPToolRegistry is Script {
             action: IDiamond.FacetCutAction.Add,
             functionSelectors: getDiamondLoupeFacetSelectors()
         });
-
+        
         // Add OwnershipFacet
         cut[1] = IDiamond.FacetCut({
             facetAddress: address(ownershipFacet),
             action: IDiamond.FacetCutAction.Add,
             functionSelectors: getOwnershipFacetSelectors()
         });
-
+        
         // Add PolicyFacet
         cut[2] = IDiamond.FacetCut({
             facetAddress: address(policyFacet),
             action: IDiamond.FacetCutAction.Add,
             functionSelectors: getPolicyFacetSelectors()
         });
-
+        
         // Add ToolFacet
         cut[3] = IDiamond.FacetCut({
             facetAddress: address(toolFacet),
@@ -86,38 +83,37 @@ contract DeployPKPToolRegistry is Script {
             action: IDiamond.FacetCutAction.Add,
             functionSelectors: getPolicyParameterFacetSelectors()
         });
-
+        
         return (cut, address(diamondCutFacet));
     }
 
     /// @notice Log deployment details
     /// @param network Network name
     /// @param diamond Diamond contract address
-    /// @param pkpNFTAddress PKP NFT contract address
     /// @param facets Array of deployed facet addresses
     function logDeployment(
         string memory network,
         address diamond,
-        address pkpNFTAddress,
         IDiamond.FacetCut[] memory facets
     ) internal view {
         console.log("PKPToolRegistry Diamond deployed for", network, "to:", address(diamond));
-        console.log("Using PKP NFT contract:", pkpNFTAddress);
         for (uint256 i = 0; i < facets.length;) {
             console.log(string.concat("Facet ", vm.toString(i), ":"), facets[i].facetAddress);
             unchecked { ++i; }
         }
+        console.log("FacetCut", 0, "DiamondLoupeFacet");
+        console.log("FacetCut", 1, "OwnershipFacet");
+        console.log("FacetCut", 2, "PolicyFacet");
+        console.log("FacetCut", 3, "ToolFacet");
+        console.log("FacetCut", 4, "DelegateeFacet");
+        console.log("FacetCut", 5, "PolicyParameterFacet");
+        
     }
 
     /// @notice Deploy to a specific network
     /// @param network Network name for logging
-    /// @param pkpNFTAddress PKP NFT contract address
     /// @return address The address of the deployed registry
-    function deployToNetwork(string memory network, address pkpNFTAddress) public returns (address) {
-        // Validate PKP NFT address
-        if (pkpNFTAddress == address(0)) {
-            revert MissingEnvironmentVariable(string.concat(network, " PKP NFT contract address"));
-        }
+    function deployToNetwork(string memory network) public returns (address, address) {
 
         // Get private key from environment variable
         uint256 deployerPrivateKey = vm.envUint("PKP_TOOL_REGISTRY_DEPLOYER_PRIVATE_KEY");
@@ -137,21 +133,20 @@ contract DeployPKPToolRegistry is Script {
         // Deploy the Diamond with the diamondCut facet and owner
         PKPToolRegistry diamond = new PKPToolRegistry(
             vm.addr(deployerPrivateKey), // contract owner
-            diamondCutFacetAddress,
-            pkpNFTAddress
+            diamondCutFacetAddress
         );
 
         // Execute diamond cut to add facets
-        bytes memory initCalldata = abi.encodeWithSelector(PKPToolRegistryInit.init.selector, pkpNFTAddress);
+        bytes memory initCalldata = abi.encodeWithSelector(PKPToolRegistryInit.init.selector);
         IDiamondCut(address(diamond)).diamondCut(cut, address(initContract), initCalldata);
         
         // Stop broadcasting transactions
         vm.stopBroadcast();
 
         // Log deployment details
-        logDeployment(network, address(diamond), pkpNFTAddress, cut);
+        logDeployment(network, address(diamond), cut);
 
-        return address(diamond);
+        return (address(diamond), diamondCutFacetAddress);
     }
 
     /// @notice Get function selectors for a facet
@@ -262,29 +257,24 @@ contract DeployPKPToolRegistry is Script {
         return keccak256(bytes(a)) == keccak256(bytes(b));
     }
 
-    /// @notice Deploy to Datil Dev network
-    function deployToDatilDev() public returns (address) {
-        address pkpNFTAddress = vm.envAddress("DATIL_DEV_PKP_NFT_CONTRACT_ADDRESS");
-        return deployToNetwork("Datil Dev", pkpNFTAddress);
-    }
-
-    /// @notice Deploy to Datil Test network
-    function deployToDatilTest() public returns (address) {
-        address pkpNFTAddress = vm.envAddress("DATIL_TEST_PKP_NFT_CONTRACT_ADDRESS");
-        return deployToNetwork("Datil Test", pkpNFTAddress);
-    }
-
     /// @notice Deploy to Datil network
     function deployToDatil() public returns (address) {
-        address pkpNFTAddress = vm.envAddress("DATIL_PKP_NFT_CONTRACT_ADDRESS");
-        return deployToNetwork("Datil", pkpNFTAddress);
+        // Deploy the contract
+        (address deployedDiamond, address deployedDiamondCutFacet) = deployToNetwork("Datil");
+        console.log("Deployed diamond cut facet:", deployedDiamondCutFacet);
+        console.log("Deployed PKP_TOOL_REGISTRY_ADDRESS diamond:", deployedDiamond);
+        // Encode constructor arguments
+        bytes memory constructorArgs = abi.encode(
+            vm.addr(vm.envUint("PKP_TOOL_REGISTRY_DEPLOYER_PRIVATE_KEY")),
+            deployedDiamondCutFacet
+        );
+        console.log("Constructor args:", vm.toString(constructorArgs));
+
+        return deployedDiamond;
     }
 
     /// @notice Main deployment function
     function run() public {
-        // Deploy to all networks
-        deployToDatilDev();
-        deployToDatilTest();
         deployToDatil();
     }
 } 

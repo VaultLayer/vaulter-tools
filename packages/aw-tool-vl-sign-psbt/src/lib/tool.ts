@@ -88,7 +88,7 @@ const createNetworkTool = (
   description: `VlSignPsbt Tool`,
   ipfsCid: IPFS_CIDS[network].tool,
   defaultPolicyIpfsCid: IPFS_CIDS[network].defaultPolicy,
-  chain: 'ethereum',
+  chain: 'bitcoin',
   parameters: {
     type: {} as VlSignPsbtLitActionParameters,
     schema: VlSignPsbtLitActionSchema,

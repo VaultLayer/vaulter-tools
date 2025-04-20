@@ -2,10 +2,7 @@ import {
   checkLitAuthAddressIsDelegatee,
   getPkpToolRegistryContract,
   getPolicyParameters,
-  getPkpInfo,
 } from '@lit-protocol/aw-tool';
-
-import { getBtcPubkey } from './utils/';
 
 import * as bitcoin from 'bitcoinjs-lib';
 
@@ -14,6 +11,7 @@ declare global {
   const parentToolIpfsCid: string;
   const pkpToolRegistryContractChain: string;
   const pkpEthAddress: string;
+  const pkpBtcAddress: string
   const delegateeAddress: string;
   const toolParameters: {
     pkpEthAddress: string;
@@ -68,33 +66,20 @@ declare global {
     }
   }
 
-  // Check if psbtBase64 has allowed outputs
-  const pkp = await getPkpInfo(params.pkpEthAddress);
-
-  const btcNetwork = params.btcNetwork === "testnet" ? bitcoin.networks.testnet : bitcoin.networks.bitcoin;
-  // Derive Bitcoin address fom pkp.publicKey
-  const btcPubKey = getBtcPubkey(pkp.publicKey);
-  const { address: btcAddress } = bitcoin.payments.p2wpkh({
-      pubkey: btcPubKey,
-      network: btcNetwork,
-  });
-  if (!btcAddress) {
-    throw new Error('Not able to derive BTC address from publicKey');
-  }
-  console.log("PKP bitcoin address:", btcAddress);
-  
-  // Ensure that at least the derived btcAddress is allowed.
-  // If allowedOutputs is empty, initialize it with btcAddress,
-  // otherwise, add btcAddress if not already present.
+  const btcNetwork = toolParameters.btcNetwork === "testnet" ? bitcoin.networks.testnet : bitcoin.networks.bitcoin;
+  console.log(`PKP BTC Address: ${pkpBtcAddress}`);
+  // Ensure that at least the derived pkpBtcAddress is allowed.
+  // If allowedOutputs is empty, initialize it with pkpBtcAddress,
+  // otherwise, add pkpBtcAddress if not already present.
   if (allowedOutputs.length === 0) {
-    allowedOutputs = [btcAddress];
-  } else if (!allowedOutputs.includes(btcAddress)) {
-    allowedOutputs = allowedOutputs.concat(btcAddress);
+    allowedOutputs = [pkpBtcAddress];
+  } else if (!allowedOutputs.includes(pkpBtcAddress)) {
+    allowedOutputs = allowedOutputs.concat(pkpBtcAddress);
   }
   console.log("Allowed outputs:", allowedOutputs);
 
   // Parse Psbt
-  const psbt = bitcoin.Psbt.fromBase64(params.psbtBase64);
+  const psbt = bitcoin.Psbt.fromBase64(toolParameters.psbtBase64);
   console.log(`Psbt parsed with ${psbt.inputCount} inputs`);
 
   const txOutputs = psbt.txOutputs;

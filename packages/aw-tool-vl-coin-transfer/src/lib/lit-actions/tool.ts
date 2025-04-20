@@ -6,6 +6,7 @@ import {
   getPkpPermissionsContract,
   checkLitAuthAddressIsErc721Owner,
   getRandomRpcUrl,
+  checkToolStatusFromRegistry,
 } from '@lit-protocol/aw-tool';
 
 import { getGasData } from './utils/get-gas-data';
@@ -60,6 +61,13 @@ declare global {
         authSig.chain,
       );
       console.log(`Using PKP Tool Registry Contract: ${pkpToolRegistryContract}`);
+
+      await checkToolStatusFromRegistry(
+        pkpToolRegistryContract,
+        pkp.ethAddress,
+        delegateeAddress,
+        toolIpfsCid
+      )
       const toolPolicy = await fetchToolPolicyFromRegistry(
         pkpToolRegistryContract,
         pkp.ethAddress,
@@ -93,7 +101,7 @@ declare global {
         });
       } else {
         throw new Error(
-            `No policy found for tool ${toolIpfsCid} on PKP ${pkp.tokenId} for delegatee ${delegateeAddress}`
+            `Invalid or no policy found for tool ${toolIpfsCid} on PKP ${pkp.tokenId} for delegatee ${delegateeAddress}`
         );  
       }
     }

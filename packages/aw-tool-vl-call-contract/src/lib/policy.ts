@@ -8,7 +8,7 @@ import { ethers } from 'ethers';
 const policySchema = z.object({
   type: z.literal('VlCallContract'),
   version: z.string(),
-  maxAmount: z.string().refine(
+  maxValue: z.string().refine(
     (val) => {
       try {
         const bn = ethers.BigNumber.from(val);
@@ -29,11 +29,11 @@ function encodePolicy(policy: VlCallContractPolicyType): string {
 
   return ethers.utils.defaultAbiCoder.encode(
     [
-      'tuple(uint256 maxAmount, address[] allowedContracts, string[] allowedFunctions, string[] allowedChains)',
+      'tuple(uint256 maxValue, address[] allowedContracts, string[] allowedFunctions, string[] allowedChains)',
     ],
     [
       {
-        maxAmount: policy.maxAmount,
+        maxValue: policy.maxValue,
         allowedContracts: policy.allowedContracts,
         allowedFunctions: policy.allowedFunctions,
         allowedChains: policy.allowedChains, // Include allowedChains in encoding
@@ -45,7 +45,7 @@ function encodePolicy(policy: VlCallContractPolicyType): string {
 function decodePolicy(encodedPolicy: string): VlCallContractPolicyType {
   const decoded = ethers.utils.defaultAbiCoder.decode(
     [
-      'tuple(uint256 maxAmount, address[] allowedContracts, string[] allowedFunctions, string[] allowedChains)',
+      'tuple(uint256 maxValue, address[] allowedContracts, string[] allowedFunctions, string[] allowedChains)',
     ],
     encodedPolicy
   )[0];
@@ -53,7 +53,7 @@ function decodePolicy(encodedPolicy: string): VlCallContractPolicyType {
   const policy: VlCallContractPolicyType = {
     type: 'VlCallContract',
     version: '1.0.0',
-    maxAmount: decoded.maxAmount.toString(),
+    maxValue: decoded.maxValue.toString(),
     allowedContracts: decoded.allowedContracts,
     allowedFunctions: decoded.allowedFunctions,
     allowedChains: decoded.allowedChains, // Include allowedChains in decoded policy

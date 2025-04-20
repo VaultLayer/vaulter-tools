@@ -176,6 +176,13 @@ export const finalCLTVScripts = (
       cltvScript: script,
       witness: isSegwit || isP2WSH,
     });
+    console.log(
+      `finalCLTVScripts with inputIndex: ${inputIndex}, script: ${script.toString(
+        "hex"
+      )}, isSegwit: ${isSegwit}, isP2SH: ${isP2SH}, isP2WSH: ${isP2WSH}`
+    );
+    console.log(`parseCLTVScript options:`, JSON.stringify(options));
+    console.log(`parseCLTVScript type:`, type);
     const isMultisig =
       type === RedeemScriptType.MULTI_SIG_HASH_SCRIPT ||
       type === RedeemScriptType.MULTI_SIG_SCRIPT;

@@ -5,7 +5,8 @@ import {
   NETWORK_CONFIG,
   getPkpPermissionsContract, 
   checkLitAuthAddressIsErc721Owner,
-  getRandomRpcUrl
+  getRandomRpcUrl,
+  checkToolStatusFromRegistry
 } from '@lit-protocol/aw-tool';
 
 import { getBtcPubkey, getBtcSignature, pushTx, parseCLTVScript, finalCLTVScripts } from './utils/';
@@ -35,6 +36,17 @@ declare global {
 
     // Get pkp info
     const pkp = await getPkpInfo(params.pkpEthAddress);
+    const btcNetwork = params.btcNetwork === "testnet" ? bitcoin.networks.testnet : bitcoin.networks.bitcoin;
+    // Derive Bitcoin address fom pkp.publicKey
+    const btcPubKey = getBtcPubkey(pkp.publicKey);
+    const { address: pkpBtcAddress } = bitcoin.payments.p2wpkh({
+        pubkey: btcPubKey,
+        network: btcNetwork,
+    });
+    if (!pkpBtcAddress) {
+      throw new Error('Not able to derive BTC address from publicKey');
+    }
+    console.log("PKP bitcoin address:", pkpBtcAddress);
 
     // Check if session signer is the ERC721 owner.
     const pkpPermissionsContract = await getPkpPermissionsContract(
@@ -60,6 +72,12 @@ declare global {
       );
       console.log(`Using PKP Tool Registry Contract: ${pkpToolRegistryContract}`);
 
+      await checkToolStatusFromRegistry(
+        pkpToolRegistryContract,
+        pkp.ethAddress,
+        delegateeAddress,
+        toolIpfsCid
+      )
       const toolPolicy = await fetchToolPolicyFromRegistry(
         pkpToolRegistryContract,
         pkp.ethAddress,
@@ -80,24 +98,24 @@ declare global {
             parentToolIpfsCid: toolIpfsCid,
             pkpToolRegistryContractChain: authSig.chain,
             pkpEthAddress: pkp.ethAddress,
+            pkpBtcAddress: pkpBtcAddress,
             delegateeAddress,
             toolParameters: params,
           },
         });
       } else {
         throw new Error(
-           `No policy found for tool ${toolIpfsCid} on PKP ${pkp.tokenId} for delegatee ${delegateeAddress}`
+           `Invalid or no policy found for tool ${toolIpfsCid} on PKP ${pkp.tokenId} for delegatee ${delegateeAddress}`
         );    
       }
     }
 
     // At this point, only the ERC721 owner, or a valid Delegatee with passing policies can continue
-    // Tool execution logic
+    // Tool execution logic    
+    console.log(`Is redeem transaction?: ${params.isRedeemTx}`);
+
     const psbt = bitcoin.Psbt.fromBase64(params.psbtBase64);
     console.log(`Psbt parsed with ${psbt.inputCount} inputs`);
-
-    // Derive Bitcoin pubKey fom pkp.publicKey
-    const btcPubKey = getBtcPubkey(pkp.publicKey);
     
     const currentUnixTime = Math.floor(Date.now() / 1000);
     for (let i = 0; i < psbt.inputCount; i++) {
@@ -150,6 +168,7 @@ declare global {
         psbt.finalizeInput(i);
       }
     }
+    
     // Extract transaction
     const txHex = psbt.extractTransaction().toHex();
 

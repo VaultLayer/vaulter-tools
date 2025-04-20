@@ -7,6 +7,7 @@ import {
   checkLitAuthAddressIsErc721Owner,
   getRandomRpcUrl,
   checkPermissionsContract,
+  checkToolStatusFromRegistry,
 } from '@lit-protocol/aw-tool';
 
 import { getGasData } from './utils/get-gas-data';
@@ -74,6 +75,13 @@ declare global {
       }
       const delegateeAddress = ethers.utils.getAddress(LitAuth.authSigAddress);
       const toolIpfsCid = LitAuth.actionIpfsIds[0];
+
+      await checkToolStatusFromRegistry(
+        pkpToolRegistryContract,
+        pkp.ethAddress,
+        delegateeAddress,
+        toolIpfsCid
+      )
       const toolPolicy = await fetchToolPolicyFromRegistry(
         pkpToolRegistryContract,
         pkp.ethAddress,
@@ -110,7 +118,7 @@ declare global {
         });
       } else {
         throw new Error(
-          `No policy found for tool ${toolIpfsCid} on PKP ${pkp.tokenId} for delegatee ${delegateeAddress}`
+          `Invalid or no policy found for tool ${toolIpfsCid} on PKP ${pkp.tokenId} for delegatee ${delegateeAddress}`
         ); 
       }
     }

@@ -43,10 +43,10 @@ declare global {
     pkpEthAddress,
     parentToolIpfsCid,
     delegateeAddress,
-    ['maxAmount', 'allowedContracts', 'allowedFunctions', 'allowedChains']
+    ['maxValue', 'allowedContracts', 'allowedFunctions', 'allowedChains']
   );
 
-  let maxAmount: any;
+  let maxValue: any;
   let allowedContracts: string[] = [];
   let allowedFunctions: string[] = [];
   let allowedChains: string[] = []; // New allowedChains variable
@@ -57,9 +57,9 @@ declare global {
     const value = ethers.utils.toUtf8String(parameter.value);
 
     switch (parameter.name) {
-      case 'maxAmount':
-        maxAmount = ethers.BigNumber.from(value);
-        console.log(`Formatted maxAmount: ${maxAmount.toString()}`);
+      case 'maxValue':
+        maxValue = ethers.BigNumber.from(value);
+        console.log(`Formatted maxValue: ${maxValue.toString()}`);
         break;
       case 'allowedContracts':
         allowedContracts = JSON.parse(value).map((addr: string) =>
@@ -110,14 +110,14 @@ declare global {
     }
   }
 
-  if (maxAmount) {
+  if (maxValue) {
     const valueToCheck = contractInfo.value || '0';
     const valueBN = ethers.BigNumber.from(valueToCheck);
-    console.log(`Checking if value ${valueBN.toString()} exceeds maxAmount ${maxAmount.toString()}...`);
+    console.log(`Checking if value ${valueBN.toString()} exceeds maxValue ${maxValue.toString()}...`);
 
-    if (valueBN.gt(maxAmount)) {
+    if (valueBN.gt(maxValue)) {
       throw new Error(
-        `Transaction value ${ethers.utils.formatUnits(valueBN)} exceeds max allowed ${ethers.utils.formatUnits(maxAmount)}`
+        `Transaction value ${ethers.utils.formatUnits(valueBN)} exceeds max allowed ${ethers.utils.formatUnits(maxValue)}`
       );
     }
   }

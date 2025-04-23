@@ -1,77 +1,53 @@
 import {
-  checkLitAuthAddressIsDelegatee,
-  getPolicyParameters,
-  getPkpToolRegistryContract,
+  validatePolicyIsPermitted,
+  decodePolicyParameters,
 } from '@lit-protocol/aw-tool';
+import { type Policy, type DecodedPolicyParams } from '@lit-protocol/aw-tool';
 
 declare global {
+  // Required Inputs
   const parentToolIpfsCid: string;
-  const pkpToolRegistryContractChain: string;
-  const pkpEthAddress: string;
-  const delegateeAddress: string;
-  const transactionInfo: {
+  const vaulterContractChain: string;
+  const vincentAppId: string;
+  const vincentAppVersion: string;
+  const userPkpInfo: { tokenId: string, ethAddress: string, publicKey: string };
+  const policy: Policy;
+
+  // This is being passed as a parameter and is the
+  // Lit jsParams given to the Tool Lit Action
+  const toolParams: {
+    pkpEthAddress: string;
+    psbtBase64: string;
+    authSig: string;
     recipientAddress: string;
     value?: string;
-    chain: string; // New chain parameter
+    chain: string;
   };
 }
 
 (async () => {
-  const pkpToolRegistryContract = await getPkpToolRegistryContract(
-    pkpToolRegistryContractChain
-  );
+  const policySuccessDetails = [];
 
-  const isDelegatee = await checkLitAuthAddressIsDelegatee(
-    pkpToolRegistryContract,
-    pkpEthAddress
-  );
-
-  if (!isDelegatee) {
-    throw new Error(
-      `Session signer ${ethers.utils.getAddress(
-        LitAuth.authSigAddress
-      )} is not a delegatee for PKP ${pkpEthAddress}`
-    );
+  const policyValidationResult = await validatePolicyIsPermitted(vaulterContractChain, userPkpInfo.ethAddress, parentToolIpfsCid);
+  if ('allow' in policyValidationResult && !policyValidationResult.allow) {
+    Lit.Actions.setResponse({
+      response: JSON.stringify(policyValidationResult),
+    });
+    return;
   }
 
-  // Request allowedChains and allowedRecipients along with maxAmount
-  const policyParameters = await getPolicyParameters(
-    pkpToolRegistryContract,
-    pkpEthAddress,
-    parentToolIpfsCid,
-    delegateeAddress,
-    ['maxAmount', 'allowedRecipients', 'allowedChains']
-  );
+  policySuccessDetails.push(...policyValidationResult.details);
 
-  let maxAmount: any;
-  let allowedRecipients: string[] = [];
-  let allowedChains: string[] = [];
+  // Decode policy parameters
+  const policyParameters: DecodedPolicyParams = decodePolicyParameters(policy.parameters);
 
-  console.log(`Retrieved policy parameters: ${JSON.stringify(policyParameters)}`);
+  let maxAmount: any = policyParameters.vlCoinTransferMaxAmount;
+  let allowedRecipients: string[] = policyParameters.vlCoinTransferAllowedRecipients;
+  let allowedChains: string[] = policyParameters.vlCoinTransferAllowedChains;
 
-  for (const parameter of policyParameters) {
-    const value = ethers.utils.toUtf8String(parameter.value);
-
-    switch (parameter.name) {
-      case 'maxAmount':
-        maxAmount = ethers.BigNumber.from(value);
-        console.log(`Formatted maxAmount: ${maxAmount.toString()}`);
-        break;
-      case 'allowedRecipients':
-        allowedRecipients = JSON.parse(value).map((addr: string) =>
-          ethers.utils.getAddress(addr)
-        );
-        console.log(`Formatted allowedRecipients: ${allowedRecipients.join(', ')}`);
-        break;
-      case 'allowedChains':
-        allowedChains = JSON.parse(value);
-        console.log(`Formatted allowedChains: ${allowedChains.join(', ')}`);
-        break;
-    }
-  }
 
   if (allowedRecipients.length > 0) {
-    const recipient = ethers.utils.getAddress(transactionInfo.recipientAddress);
+    const recipient = ethers.utils.getAddress(toolParams.recipientAddress);
     console.log(`Checking if ${recipient} is an allowed recipient...`);
 
     if (!allowedRecipients.includes(recipient)) {
@@ -83,17 +59,17 @@ declare global {
 
   // Check that the provided chain is allowed
   if (allowedChains.length > 0) {
-    console.log(`Checking if ${transactionInfo.chain} is an allowed chain...`);
+    console.log(`Checking if ${toolParams.chain} is an allowed chain...`);
 
-    if (!allowedChains.includes(transactionInfo.chain)) {
+    if (!allowedChains.includes(toolParams.chain)) {
       throw new Error(
-        `Chain ${transactionInfo.chain} not allowed. Allowed chains: ${allowedChains.join(', ')}`
+        `Chain ${toolParams.chain} not allowed. Allowed chains: ${allowedChains.join(', ')}`
       );
     }
   }
 
   if (maxAmount) {
-    const valueToCheck = transactionInfo.value || '0';
+    const valueToCheck = toolParams.value || '0';
     const valueBN = ethers.BigNumber.from(valueToCheck);
     console.log(
       `Checking if value ${valueBN.toString()} exceeds maxAmount ${maxAmount.toString()}...`
@@ -108,5 +84,14 @@ declare global {
     }
   }
 
-  console.log('Policy parameters validated');
+  console.log(`Policy ${policy.policyIpfsCid} executed successfully`);
+  policySuccessDetails.push(`Policy ${policy.policyIpfsCid} executed successfully`);
+
+  Lit.Actions.setResponse({
+    response: JSON.stringify({
+      allow: true,
+      details: policySuccessDetails,
+    }),
+  });
+
 })();

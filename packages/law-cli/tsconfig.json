@@ -19,12 +19,6 @@
       "path": "../aw-tool-uniswap-swap"
     },
     {
-      "path": "../aw-tool-sign-eddsa"
-    },
-    {
-      "path": "../aw-tool-sign-ecdsa"
-    },
-    {
       "path": "../aw-tool-jupiter-swap"
     },
     {

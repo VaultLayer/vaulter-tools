@@ -14,7 +14,7 @@ describe('Admin', () => {
   const mockPrivateKey =
     '0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef';
   const mockLitNetwork = 'datil';
-  const mockPkpTokenId = '1234';
+  const mockPkpEthAddress = '1234';
   const mockIpfsCid = 'QmTest';
   const mockNewOwner = '0x1234567890123456789012345678901234567890';
 
@@ -95,7 +95,7 @@ describe('Admin', () => {
   describe('PKP Management', () => {
     describe('getPkps', () => {
       it('should return PKPs from storage', async () => {
-        const mockPkps = [{ info: { tokenId: mockPkpTokenId } }];
+        const mockPkps = [{ info: { tokenId: mockPkpEthAddress } }];
         jest.spyOn(admin as any, 'getPkps').mockResolvedValue(mockPkps);
 
         const pkps = await admin.getPkps();
@@ -105,21 +105,21 @@ describe('Admin', () => {
 
     describe('getPkpByTokenId', () => {
       it('should return specific PKP if found', async () => {
-        const mockPkp = { info: { tokenId: mockPkpTokenId } };
+        const mockPkp = { info: { tokenId: mockPkpEthAddress } };
         jest.spyOn(admin as any, 'getPkps').mockResolvedValue([mockPkp]);
 
-        const pkp = await admin.getPkpByTokenId(mockPkpTokenId);
+        const pkp = await admin.getPkpByTokenId(mockPkpEthAddress);
         expect(pkp).toEqual(mockPkp);
       });
 
       it('should throw error if PKP not found', async () => {
         jest.spyOn(admin as any, 'getPkps').mockResolvedValue([]);
 
-        await expect(admin.getPkpByTokenId(mockPkpTokenId)).rejects.toThrow(
+        await expect(admin.getPkpByTokenId(mockPkpEthAddress)).rejects.toThrow(
           AwSignerError
         );
         await expect(
-          admin.getPkpByTokenId(mockPkpTokenId)
+          admin.getPkpByTokenId(mockPkpEthAddress)
         ).rejects.toMatchObject({
           type: AwSignerErrorType.ADMIN_PKP_NOT_FOUND,
         });
@@ -128,18 +128,18 @@ describe('Admin', () => {
 
     describe('transferPkpOwnership', () => {
       it('should transfer PKP ownership successfully', async () => {
-        const mockPkp = { info: { tokenId: mockPkpTokenId } };
+        const mockPkp = { info: { tokenId: mockPkpEthAddress } };
         jest.spyOn(admin as any, 'getPkpByTokenId').mockResolvedValue(mockPkp);
 
         const receipt = await admin.transferPkpOwnership(
-          mockPkpTokenId,
+          mockPkpEthAddress,
           mockNewOwner
         );
         expect(receipt.status).toBe(1);
       });
 
       it('should throw error if transfer fails', async () => {
-        const mockPkp = { info: { tokenId: mockPkpTokenId } };
+        const mockPkp = { info: { tokenId: mockPkpEthAddress } };
         jest.spyOn(admin as any, 'getPkpByTokenId').mockResolvedValue(mockPkp);
 
         const mockFailedTransaction = {
@@ -151,10 +151,10 @@ describe('Admin', () => {
         ] = jest.fn().mockResolvedValue(mockFailedTransaction);
 
         await expect(
-          admin.transferPkpOwnership(mockPkpTokenId, mockNewOwner)
+          admin.transferPkpOwnership(mockPkpEthAddress, mockNewOwner)
         ).rejects.toThrow(AwSignerError);
         await expect(
-          admin.transferPkpOwnership(mockPkpTokenId, mockNewOwner)
+          admin.transferPkpOwnership(mockPkpEthAddress, mockNewOwner)
         ).rejects.toMatchObject({
           type: AwSignerErrorType.ADMIN_PKP_TRANSFER_FAILED,
         });
@@ -165,25 +165,25 @@ describe('Admin', () => {
   describe('Tool Management', () => {
     describe('permitTool', () => {
       it('should permit tool successfully', async () => {
-        const mockPkp = { info: { tokenId: mockPkpTokenId } };
+        const mockPkp = { info: { tokenId: mockPkpEthAddress } };
         jest.spyOn(admin as any, 'getPkpByTokenId').mockResolvedValue(mockPkp);
 
-        const receipt = await admin.permitTool(mockPkpTokenId, mockIpfsCid, [
+        const receipt = await admin.permitTool(mockPkpEthAddress, mockIpfsCid, [
           AUTH_METHOD_SCOPE.SignAnything,
         ]);
         expect(receipt.status).toBe(1);
       });
 
       it('should use default signing scope if not provided', async () => {
-        const mockPkp = { info: { tokenId: mockPkpTokenId } };
+        const mockPkp = { info: { tokenId: mockPkpEthAddress } };
         jest.spyOn(admin as any, 'getPkpByTokenId').mockResolvedValue(mockPkp);
 
-        const receipt = await admin.permitTool(mockPkpTokenId, mockIpfsCid);
+        const receipt = await admin.permitTool(mockPkpEthAddress, mockIpfsCid);
         expect(receipt.status).toBe(1);
         expect(mockLitContracts.addPermittedAction).toHaveBeenCalledWith({
           ipfsId: mockIpfsCid,
           authMethodScopes: [AUTH_METHOD_SCOPE.SignAnything],
-          pkpTokenId: mockPkpTokenId,
+          pkpTokenId: mockPkpEthAddress,
         });
       });
     });

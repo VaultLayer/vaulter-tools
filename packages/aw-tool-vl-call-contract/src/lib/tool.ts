@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ethers } from 'ethers';
 import {
   type AwTool,
   type SupportedLitNetwork,
@@ -17,7 +18,8 @@ interface VlCallContractParameters {
   contractAddress: string;
   functionAbi: string;
   functionName: string;
-  functionArgs: any[];
+  functionArgs?: any[];
+  functionArgsBase64?: string;
   value?: string;
 }
 
@@ -34,6 +36,7 @@ const VlCallContractSchema = z.object({
   functionAbi: z.string().min(1),
   functionName: z.string().min(1),
   functionArgs: z.array(z.any()),
+  functionArgsBase64: z.string().min(1),
   value: z.string().optional(),
 });
 
@@ -47,8 +50,20 @@ const VlCallContractDescriptions = {
   functionAbi: 'The ABI fragment of the contract function.',
   functionName: 'The name of the function to call.',
   functionArgs: 'An array of arguments to pass to the function.',
+  functionArgsBase64: 'The base64+hexlify encoded arguments to pass to the function when args complex tuples.',
   value: 'The ETH value (in wei) to send with the transaction. Optional.',
 };
+
+export const getFunctionArgsBase64 = (functionArgs: any): string =>{
+  // Convert any BigInt → string
+  const json = JSON.stringify(functionArgs, (_key, val) =>
+    typeof val === 'bigint' ? val.toString() : val
+  );
+
+  const b64 = Buffer.from(json, 'utf8').toString('base64');
+  const utf8Bytes = ethers.utils.toUtf8Bytes(b64);
+  return ethers.utils.hexlify(utf8Bytes);
+}
 
 const validateVlCallContractParameters = (
   params: unknown

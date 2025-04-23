@@ -1,15 +1,24 @@
 import {
-  checkLitAuthAddressIsDelegatee,
-  getPolicyParameters,
-  getPkpToolRegistryContract,
+  validatePolicyIsPermitted,
+  decodePolicyParameters,
 } from '@lit-protocol/aw-tool';
+import { type Policy, type DecodedPolicyParams } from '@lit-protocol/aw-tool';
 
 declare global {
+  // Required Inputs
   const parentToolIpfsCid: string;
-  const pkpToolRegistryContractChain: string;
-  const pkpEthAddress: string;
-  const delegateeAddress: string;
-  const contractInfo: {
+  const vaulterContractChain: string;
+  const vincentAppId: string;
+  const vincentAppVersion: string;
+  const userPkpInfo: { tokenId: string, ethAddress: string, publicKey: string };
+  const policy: Policy;
+
+  // This is being passed as a parameter and is the
+  // Lit jsParams given to the Tool Lit Action
+  const toolParams: {
+    pkpEthAddress: string;
+    psbtBase64: string;
+    authSig: string;
     contractAddress: string;
     functionAbi: string;
     functionName: string;
@@ -20,66 +29,28 @@ declare global {
 }
 
 (async () => {
-  const pkpToolRegistryContract = await getPkpToolRegistryContract(
-    pkpToolRegistryContractChain
-  );
+  const policySuccessDetails = [];
 
-  const isDelegatee = await checkLitAuthAddressIsDelegatee(
-    pkpToolRegistryContract,
-    pkpEthAddress
-  );
-
-  if (!isDelegatee) {
-    throw new Error(
-      `Session signer ${ethers.utils.getAddress(
-        LitAuth.authSigAddress
-      )} is not a delegatee for PKP ${pkpEthAddress}`
-    );
+  const policyValidationResult = await validatePolicyIsPermitted(vaulterContractChain, userPkpInfo.ethAddress, parentToolIpfsCid);
+  if ('allow' in policyValidationResult && !policyValidationResult.allow) {
+    Lit.Actions.setResponse({
+      response: JSON.stringify(policyValidationResult),
+    });
+    return;
   }
 
-  // Request allowedChains along with the other policy parameters
-  const policyParameters = await getPolicyParameters(
-    pkpToolRegistryContract,
-    pkpEthAddress,
-    parentToolIpfsCid,
-    delegateeAddress,
-    ['maxValue', 'allowedContracts', 'allowedFunctions', 'allowedChains']
-  );
+  policySuccessDetails.push(...policyValidationResult.details);
 
-  let maxValue: any;
-  let allowedContracts: string[] = [];
-  let allowedFunctions: string[] = [];
-  let allowedChains: string[] = []; // New allowedChains variable
+  // Decode policy parameters
+  const policyParameters: DecodedPolicyParams = decodePolicyParameters(policy.parameters);
 
-  console.log(`Retrieved policy parameters: ${JSON.stringify(policyParameters)}`);
-
-  for (const parameter of policyParameters) {
-    const value = ethers.utils.toUtf8String(parameter.value);
-
-    switch (parameter.name) {
-      case 'maxValue':
-        maxValue = ethers.BigNumber.from(value);
-        console.log(`Formatted maxValue: ${maxValue.toString()}`);
-        break;
-      case 'allowedContracts':
-        allowedContracts = JSON.parse(value).map((addr: string) =>
-          ethers.utils.getAddress(addr)
-        );
-        console.log(`Formatted allowedContracts: ${allowedContracts.join(', ')}`);
-        break;
-      case 'allowedFunctions':
-        allowedFunctions = JSON.parse(value);
-        console.log(`Formatted allowedFunctions: ${allowedFunctions.join(', ')}`);
-        break;
-      case 'allowedChains':
-        allowedChains = JSON.parse(value);
-        console.log(`Formatted allowedChains: ${allowedChains.join(', ')}`);
-        break;
-    }
-  }
+  let maxValue: any = policyParameters.vlCallContractMaxValue;
+  let allowedContracts: string[] = policyParameters.vlCallContractAllowedContracts;
+  let allowedFunctions: string[] = policyParameters.vlCallContractAllowedFunctions;
+  let allowedChains: string[] = policyParameters.vlCallContractAllowedChains;
 
   if (allowedContracts.length > 0) {
-    const userContract = ethers.utils.getAddress(contractInfo.contractAddress);
+    const userContract = ethers.utils.getAddress(toolParams.contractAddress);
     console.log(`Checking if ${userContract} is an allowed contract...`);
 
     if (!allowedContracts.includes(userContract)) {
@@ -90,28 +61,28 @@ declare global {
   }
 
   if (allowedFunctions.length > 0) {
-    console.log(`Checking if ${contractInfo.functionName} is an allowed function...`);
+    console.log(`Checking if ${toolParams.functionName} is an allowed function...`);
 
-    if (!allowedFunctions.includes(contractInfo.functionName)) {
+    if (!allowedFunctions.includes(toolParams.functionName)) {
       throw new Error(
-        `Function ${contractInfo.functionName} not allowed. Allowed functions: ${allowedFunctions.join(', ')}`
+        `Function ${toolParams.functionName} not allowed. Allowed functions: ${allowedFunctions.join(', ')}`
       );
     }
   }
 
   // New check: ensure the provided chain is allowed
   if (allowedChains.length > 0) {
-    console.log(`Checking if ${contractInfo.chain} is an allowed chain...`);
+    console.log(`Checking if ${toolParams.chain} is an allowed chain...`);
 
-    if (!allowedChains.includes(contractInfo.chain)) {
+    if (!allowedChains.includes(toolParams.chain)) {
       throw new Error(
-        `Chain ${contractInfo.chain} not allowed. Allowed chains: ${allowedChains.join(', ')}`
+        `Chain ${toolParams.chain} not allowed. Allowed chains: ${allowedChains.join(', ')}`
       );
     }
   }
 
   if (maxValue) {
-    const valueToCheck = contractInfo.value || '0';
+    const valueToCheck = toolParams.value || '0';
     const valueBN = ethers.BigNumber.from(valueToCheck);
     console.log(`Checking if value ${valueBN.toString()} exceeds maxValue ${maxValue.toString()}...`);
 
@@ -122,5 +93,13 @@ declare global {
     }
   }
 
-  console.log('Policy parameters validated');
+  console.log(`Policy ${policy.policyIpfsCid} executed successfully`);
+  policySuccessDetails.push(`Policy ${policy.policyIpfsCid} executed successfully`);
+
+  Lit.Actions.setResponse({
+    response: JSON.stringify({
+      allow: true,
+      details: policySuccessDetails,
+    }),
+  });
 })();

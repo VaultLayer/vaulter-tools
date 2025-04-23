@@ -30,14 +30,13 @@ declare global {
   };
 }
 
-export * from './check-lit-auth-address-is-delegatee';
-export * from './fetch-tool-policy-from-registry';
 export * from './get-pkp-info';
-export * from './get-pkp-tool-registry-contract';
-export * from './get-policy-parameters';
 export * from './network-config';
-export * from './access-control-conditions';
 export * from './get-pkp-permissions-contract';
 export * from './check-lit-auth-address-is-erc721-owner';
 export * from './get-rpc-url';
-export * from './check-tool-status-from-registry';
+export * from './get-pkp-tool-policies';
+export * from './validate-pkp-tool-policies';
+export * from './validate-policy-is-permitted';
+export * from './decode-policy-parameters';
+export * from './types';

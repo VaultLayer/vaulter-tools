@@ -45,7 +45,7 @@ const VlDecryptLitActionSchema = z.object({
 const VlDecryptLitActionParameterDescriptions = {
   pkpEthAddress:
     'The Ethereum address of the PKP that will be used to perform the action.',
-  secretPrefix: 'The prefix of the secrtr you want to decrypt.',
+  secretPrefix: 'The prefix of the secret you want to decrypt.',
   ciphertext: 'The encrypted key data.',
   dataToEncryptHash: 'The hash of the data that was encrypted.',
 } as const;

@@ -1,7 +1,20 @@
-import { getAccessControlConditions } from '@lit-protocol/aw-tool';
 
+/*
+ * Only this Lit Action will be able to decrypt the data, based on the policies
+*/
 export async function decryptString(pkpEthAddress: string, pkpToolRegistryChain: string): Promise<String> {
-  const accessControlConditions = getAccessControlConditions(pkpEthAddress, pkpToolRegistryChain);
+  
+  const accessControlConditions = {
+    contractAddress: '',
+    standardContractType: '',
+    chain: 'ethereum',
+    method: '',
+    parameters: [':currentActionIpfsId'],
+    returnValueTest: {
+      comparator: '=',
+      value: LitAuth.actionIpfsIds[0],
+    },
+  };
 
   const decryptedString = await Lit.Actions.decryptAndCombine({
     accessControlConditions: accessControlConditions,

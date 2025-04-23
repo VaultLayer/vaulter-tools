@@ -1,16 +1,24 @@
 import {
-  checkLitAuthAddressIsDelegatee,
-  getPkpToolRegistryContract,
-  getPolicyParameters,
+  validatePolicyIsPermitted,
+  decodePolicyParameters,
 } from '@lit-protocol/aw-tool';
+import { type Policy, type DecodedPolicyParams } from '@lit-protocol/aw-tool';
 
 declare global {
   // Required Inputs
   const parentToolIpfsCid: string;
-  const pkpToolRegistryContractChain: string;
-  const pkpEthAddress: string;
-  const delegateeAddress: string;
-  const toolParameters: {
+  const vaulterContractChain: string;
+  const vincentAppId: string;
+  const vincentAppVersion: string;
+  const userPkpInfo: { tokenId: string, ethAddress: string, publicKey: string };
+  const policy: Policy;
+
+  // This is being passed as a parameter and is the
+  // Lit jsParams given to the Tool Lit Action
+  const toolParams: {
+    pkpEthAddress: string;
+    psbtBase64: string;
+    authSig: string;
     amountIn: string;
     tokenIn: string;
     tokenOut: string;
@@ -18,57 +26,26 @@ declare global {
 }
 
 (async () => {
-  const pkpToolRegistryContract = await getPkpToolRegistryContract(
-    pkpToolRegistryContractChain
-  );
+  const policySuccessDetails = [];
 
-  const isDelegatee = await checkLitAuthAddressIsDelegatee(
-    pkpToolRegistryContract,
-    pkpEthAddress
-  );
-  if (!isDelegatee) {
-    throw new Error(
-      `Session signer ${ethers.utils.getAddress(
-        LitAuth.authSigAddress
-      )} is not a delegatee for PKP ${pkpEthAddress}`
-    );
+  const policyValidationResult = await validatePolicyIsPermitted(vaulterContractChain, userPkpInfo.ethAddress, parentToolIpfsCid);
+  if ('allow' in policyValidationResult && !policyValidationResult.allow) {
+    Lit.Actions.setResponse({
+      response: JSON.stringify(policyValidationResult),
+    });
+    return;
   }
 
-  const policyParameters = await getPolicyParameters(
-    pkpToolRegistryContract,
-    pkpEthAddress,
-    parentToolIpfsCid,
-    delegateeAddress,
-    ['maxAmount', 'allowedTokens']
-  );
+  policySuccessDetails.push(...policyValidationResult.details);
 
-  let maxAmount: any;
-  let allowedTokens: string[] = [];
+  // Decode policy parameters
+  const policyParameters: DecodedPolicyParams = decodePolicyParameters(policy.parameters);
 
-  console.log(
-    `Retrieved policy parameters: ${JSON.stringify(policyParameters)}`
-  );
-
-  for (const parameter of policyParameters) {
-    const value = ethers.utils.toUtf8String(parameter.value);
-
-    switch (parameter.name) {
-      case 'maxAmount':
-        maxAmount = ethers.BigNumber.from(value);
-        console.log(`Formatted maxAmount: ${maxAmount.toString()}`);
-        break;
-      case 'allowedTokens':
-        allowedTokens = JSON.parse(value);
-        allowedTokens = allowedTokens.map((addr: string) =>
-          ethers.utils.getAddress(addr)
-        );
-        console.log(`Formatted allowedTokens: ${allowedTokens.join(', ')}`);
-        break;
-    }
-  }
+  let maxAmount: any = policyParameters.maxAmount;
+  let allowedTokens: string[] = policyParameters.allowedTokens;
 
   // Convert string amount to BigNumber and compare
-  const amountBN = ethers.BigNumber.from(toolParameters.amountIn);
+  const amountBN = ethers.BigNumber.from(toolParams.amountIn);
   console.log(
     `Checking if amount ${amountBN.toString()} exceeds maxAmount ${maxAmount.toString()}...`
   );
@@ -82,30 +59,38 @@ declare global {
   }
 
   if (allowedTokens.length > 0) {
-    console.log(`Checking if ${toolParameters.tokenIn} is an allowed token...`);
+    console.log(`Checking if ${toolParams.tokenIn} is an allowed token...`);
     if (
-      !allowedTokens.includes(ethers.utils.getAddress(toolParameters.tokenIn))
+      !allowedTokens.includes(ethers.utils.getAddress(toolParams.tokenIn))
     ) {
       throw new Error(
         `Token ${
-          toolParameters.tokenIn
+          toolParams.tokenIn
         } not allowed. Allowed tokens: ${allowedTokens.join(', ')}`
       );
     }
 
     console.log(
-      `Checking if ${toolParameters.tokenOut} is an allowed token...`
+      `Checking if ${toolParams.tokenOut} is an allowed token...`
     );
     if (
-      !allowedTokens.includes(ethers.utils.getAddress(toolParameters.tokenOut))
+      !allowedTokens.includes(ethers.utils.getAddress(toolParams.tokenOut))
     ) {
       throw new Error(
         `Token ${
-          toolParameters.tokenOut
+          toolParams.tokenOut
         } not allowed. Allowed tokens: ${allowedTokens.join(', ')}`
       );
     }
   }
 
-  console.log('Policy parameters validated');
+  console.log(`Policy ${policy.policyIpfsCid} executed successfully`);
+  policySuccessDetails.push(`Policy ${policy.policyIpfsCid} executed successfully`);
+
+  Lit.Actions.setResponse({
+    response: JSON.stringify({
+      allow: true,
+      details: policySuccessDetails,
+    }),
+  });
 })();

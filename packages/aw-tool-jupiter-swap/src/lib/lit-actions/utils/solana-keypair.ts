@@ -1,8 +1,19 @@
 import { Keypair } from "@solana/web3.js";
-import { getAccessControlConditions } from '@lit-protocol/aw-tool';
 
 export async function createSolanaKeypair(pkpTokenId: string): Promise<Keypair> {
-  const accessControlConditions = getAccessControlConditions(pkpTokenId, LIT_NETWORK as 'datil-dev' | 'datil-test' | 'datil');
+  
+  const accessControlConditions = {
+    contractAddress: '',
+    standardContractType: '',
+    chain: 'ethereum',
+    method: '',
+    parameters: [':currentActionIpfsId'],
+    returnValueTest: {
+      comparator: '=',
+      value: LitAuth.actionIpfsIds[0],
+    },
+  };
+
   const decryptedPrivateKey = await Lit.Actions.decryptAndCombine({
     accessControlConditions: accessControlConditions,
     ciphertext: params.ciphertext,

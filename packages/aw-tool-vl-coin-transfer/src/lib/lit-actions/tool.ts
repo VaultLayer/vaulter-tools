@@ -1,12 +1,10 @@
 import {
-  fetchToolPolicyFromRegistry,
+  validatePkpToolPolicies,
   getPkpInfo,
-  getPkpToolRegistryContract,
   NETWORK_CONFIG,
   getPkpPermissionsContract,
   checkLitAuthAddressIsErc721Owner,
   getRandomRpcUrl,
-  checkToolStatusFromRegistry,
 } from '@lit-protocol/aw-tool';
 
 import { getGasData } from './utils/get-gas-data';
@@ -57,52 +55,22 @@ declare global {
     if (!isErc721Owner) {
       const delegateeAddress = ethers.utils.getAddress(LitAuth.authSigAddress);
       const toolIpfsCid = LitAuth.actionIpfsIds[0];
-      const pkpToolRegistryContract = await getPkpToolRegistryContract(
+
+      const policiesResponse = await validatePkpToolPolicies(
         authSig.chain,
-      );
-      console.log(`Using PKP Tool Registry Contract: ${pkpToolRegistryContract}`);
-
-      await checkToolStatusFromRegistry(
-        pkpToolRegistryContract,
-        pkp.ethAddress,
         delegateeAddress,
-        toolIpfsCid
-      )
-      const toolPolicy = await fetchToolPolicyFromRegistry(
-        pkpToolRegistryContract,
-        pkp.ethAddress,
-        delegateeAddress,
-        toolIpfsCid
+        pkp,
+        toolIpfsCid,
+        {
+          ...params,
+        }
       );
-
-      if (
-        toolPolicy.enabled &&
-        toolPolicy.policyIpfsCid !== undefined &&
-        toolPolicy.policyIpfsCid !== '0x' &&
-        toolPolicy.policyIpfsCid !== ''
-      ) {
-        console.log(`Executing policy ${toolPolicy.policyIpfsCid}`);
-
-        const policyParams = {
-          parentToolIpfsCid: toolIpfsCid,
-          pkpToolRegistryContractChain: authSig.chain,
-          pkpEthAddress: pkp.ethAddress,
-          delegateeAddress,
-          transactionInfo: {
-            chain: params.chain,
-            recipientAddress: params.recipientAddress,
-            value: params.value || '0',
-          },
-        };
-
-        await Lit.Actions.call({
-          ipfsId: toolPolicy.policyIpfsCid,
-          params: policyParams,
-        });
-      } else {
+      console.log(`validatePkpToolPolicies response: ${JSON.stringify(policiesResponse)}`);
+  
+      if (policiesResponse.status === 'error') {
         throw new Error(
-            `Invalid or no policy found for tool ${toolIpfsCid} on PKP ${pkp.tokenId} for delegatee ${delegateeAddress}`
-        );  
+          `Invalid or no policies found for tool ${toolIpfsCid} on PKP ${pkp.ethAddress} for delegatee ${delegateeAddress}`
+       );  
       }
     }
 

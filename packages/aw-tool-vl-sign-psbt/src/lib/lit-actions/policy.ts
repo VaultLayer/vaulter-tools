@@ -1,85 +1,64 @@
 import {
-  checkLitAuthAddressIsDelegatee,
-  getPkpToolRegistryContract,
-  getPolicyParameters,
+  validatePolicyIsPermitted,
+  decodePolicyParameters,
 } from '@lit-protocol/aw-tool';
+import { type Policy, type DecodedPolicyParams } from '@lit-protocol/aw-tool';
 
 import * as bitcoin from 'bitcoinjs-lib';
 
 declare global {
   // Required Inputs
   const parentToolIpfsCid: string;
-  const pkpToolRegistryContractChain: string;
-  const pkpEthAddress: string;
-  const pkpBtcAddress: string
-  const delegateeAddress: string;
-  const toolParameters: {
+  const vaulterContractChain: string;
+  const vincentAppId: string;
+  const vincentAppVersion: string;
+  const userPkpInfo: { tokenId: string, ethAddress: string, publicKey: string };
+  const policy: Policy;
+
+  // This is being passed as a parameter and is the
+  // Lit jsParams given to the Tool Lit Action
+  const toolParams: {
     pkpEthAddress: string;
     psbtBase64: string;
     authSig: string;
     btcNetwork: string;
     isRedeemTx: boolean;
+    pkpBtcAddress: string;
   };
 }
 
 (async () => {
-  const pkpToolRegistryContract = await getPkpToolRegistryContract(
-    pkpToolRegistryContractChain
-  );
+  const policySuccessDetails = [];
 
-  const isDelegatee = await checkLitAuthAddressIsDelegatee(
-    pkpToolRegistryContract,
-    pkpEthAddress
-  );
-  if (!isDelegatee) {
-    throw new Error(
-      `Session signer ${ethers.utils.getAddress(
-        LitAuth.authSigAddress
-      )} is not a delegatee for PKP ${pkpEthAddress}`
-    );
+  const policyValidationResult = await validatePolicyIsPermitted(vaulterContractChain, userPkpInfo.ethAddress, parentToolIpfsCid);
+  if ('allow' in policyValidationResult && !policyValidationResult.allow) {
+    Lit.Actions.setResponse({
+      response: JSON.stringify(policyValidationResult),
+    });
+    return;
   }
 
-  // Get policy parameters
-  const policyParameters = await getPolicyParameters(
-    pkpToolRegistryContract,
-    pkpEthAddress,
-    parentToolIpfsCid,
-    delegateeAddress,
-    [
-      'allowedOutputs'
-    ]
-  );
+  policySuccessDetails.push(...policyValidationResult.details);
 
-  // Policy validation logic
-  // Try to retrieve allowedOutputs from policy parameters
-  const allowedOutputsParam = policyParameters.find(
-    (p: { name: string; value: Uint8Array }) => p.name === 'allowedOutputs'
-  );
+  // Decode policy parameters
+  const policyParameters: DecodedPolicyParams = decodePolicyParameters(policy.parameters);
 
-  let allowedOutputs: string[] = [];
-  if (allowedOutputsParam) {
-    try {
-      allowedOutputs = JSON.parse(ethers.utils.toUtf8String(allowedOutputsParam.value));
-    } catch (error) {
-      console.error('Error parsing allowedOutputs parameter, defaulting to empty array:', error);
-      allowedOutputs = [];
-    }
-  }
+  let allowedOutputs: string[] = policyParameters.vlSignPsbtAllowedOutputs;
 
-  const btcNetwork = toolParameters.btcNetwork === "testnet" ? bitcoin.networks.testnet : bitcoin.networks.bitcoin;
-  console.log(`PKP BTC Address: ${pkpBtcAddress}`);
+  const btcNetwork = toolParams.btcNetwork === "testnet" ? bitcoin.networks.testnet : bitcoin.networks.bitcoin;
+  console.log(`PKP BTC Address: ${toolParams.pkpBtcAddress}`);
   // Ensure that at least the derived pkpBtcAddress is allowed.
   // If allowedOutputs is empty, initialize it with pkpBtcAddress,
   // otherwise, add pkpBtcAddress if not already present.
   if (allowedOutputs.length === 0) {
-    allowedOutputs = [pkpBtcAddress];
-  } else if (!allowedOutputs.includes(pkpBtcAddress)) {
-    allowedOutputs = allowedOutputs.concat(pkpBtcAddress);
+    allowedOutputs = [toolParams.pkpBtcAddress];
+  } else if (!allowedOutputs.includes(toolParams.pkpBtcAddress)) {
+    allowedOutputs = allowedOutputs.concat(toolParams.pkpBtcAddress);
   }
   console.log("Allowed outputs:", allowedOutputs);
 
   // Parse Psbt
-  const psbt = bitcoin.Psbt.fromBase64(toolParameters.psbtBase64);
+  const psbt = bitcoin.Psbt.fromBase64(toolParams.psbtBase64);
   console.log(`Psbt parsed with ${psbt.inputCount} inputs`);
 
   const txOutputs = psbt.txOutputs;
@@ -95,5 +74,14 @@ declare global {
     }
   });
 
-  console.log('Psbt outputs validated successfully');
+  console.log(`Policy ${policy.policyIpfsCid} executed successfully`);
+  policySuccessDetails.push(`Policy ${policy.policyIpfsCid} executed successfully`);
+
+  Lit.Actions.setResponse({
+    response: JSON.stringify({
+      allow: true,
+      details: policySuccessDetails,
+    }),
+  });
+
 })();

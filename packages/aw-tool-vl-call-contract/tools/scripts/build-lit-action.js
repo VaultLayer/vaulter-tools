@@ -15,7 +15,8 @@ async function buildFile(entryPoint, outfile, network, config) {
         'process.env.NETWORK': `"${network}"`,
         LIT_NETWORK: `"${network}"`,
       },
-      target: ['es2020'],
+      inject: ['./buffer.shim.js'],
+      target: ['deno1.0']
     });
     console.log(
       `Successfully built ${path.basename(entryPoint)} for network: ${network}`

@@ -1,64 +1,54 @@
 import {
-  checkLitAuthAddressIsDelegatee,
-  getPkpToolRegistryContract,
-  getPolicyParameters,
+  validatePolicyIsPermitted,
+  decodePolicyParameters,
 } from '@lit-protocol/aw-tool';
+import { type Policy, type DecodedPolicyParams } from '@lit-protocol/aw-tool';
+
 
 declare global {
   // Required Inputs
   const parentToolIpfsCid: string;
-  const pkpToolRegistryContractChain: string;
-  const pkpEthAddress: string;
-  const delegateeAddress: string;
-  const toolParameters: {
+  const vaulterContractChain: string;
+  const vincentAppId: string;
+  const vincentAppVersion: string;
+  const userPkpInfo: { tokenId: string, ethAddress: string, publicKey: string };
+  const policy: Policy;
+
+  // This is being passed as a parameter and is the
+  // Lit jsParams given to the Tool Lit Action
+  const toolParams: {
+    pkpEthAddress: string;
+    psbtBase64: string;
+    authSig: string;
     secretPrefix: string;
   };
 }
 
 (async () => {
-  const pkpToolRegistryContract = await getPkpToolRegistryContract(
-    pkpToolRegistryContractChain
-  );
+  const policySuccessDetails = [];
 
-  const isDelegatee = await checkLitAuthAddressIsDelegatee(
-    pkpToolRegistryContract,
-    pkpEthAddress
-  );
-  if (!isDelegatee) {
-    throw new Error(
-      `Session signer ${ethers.utils.getAddress(
-        LitAuth.authSigAddress
-      )} is not a delegatee for PKP ${pkpEthAddress}`
-    );
+  const policyValidationResult = await validatePolicyIsPermitted(vaulterContractChain, userPkpInfo.ethAddress, parentToolIpfsCid);
+  if ('allow' in policyValidationResult && !policyValidationResult.allow) {
+    Lit.Actions.setResponse({
+      response: JSON.stringify(policyValidationResult),
+    });
+    return;
   }
 
-  // Get allowed prefixes from policy parameters
-  const policyParameters = await getPolicyParameters(
-    pkpToolRegistryContract,
-    pkpEthAddress,
-    parentToolIpfsCid,
-    delegateeAddress,
-    ['allowedPrefixes']
-  );
+  policySuccessDetails.push(...policyValidationResult.details);
 
-  // Extract and parse allowedPrefixes
-  const allowedPrefixesParam = policyParameters.find(
-    (p: { name: string; value: Uint8Array }) => p.name === 'allowedPrefixes'
-  );
-  if (!allowedPrefixesParam) {
-    throw new Error('No allowedPrefixes parameter found in policy');
-  }
+  // Decode policy parameters
+  const policyParameters: DecodedPolicyParams = decodePolicyParameters(policy.parameters);
 
-  const allowedPrefixes: string[] = JSON.parse(
-    ethers.utils.toUtf8String(allowedPrefixesParam.value)
-  );
+  const allowedPrefixes: string[] = policyParameters.vlDecryptAllowedPrefixes;
+
   if (!allowedPrefixes.length) {
     throw new Error('No allowed prefixes defined in policy');
   }
 
   // Check if secretPrefix starts with any allowed prefix
   const secretPrefixHasAllowedPrefix = allowedPrefixes.some((prefix) =>
-    toolParameters.secretPrefix.startsWith(prefix)
+    toolParams.secretPrefix.startsWith(prefix)
   );
 
   if (!secretPrefixHasAllowedPrefix) {
@@ -69,5 +59,13 @@ declare global {
     );
   }
 
-  console.log('Secret prefix prefix validated successfully');
+  console.log(`Policy ${policy.policyIpfsCid} executed successfully`);
+  policySuccessDetails.push(`Policy ${policy.policyIpfsCid} executed successfully`);
+
+  Lit.Actions.setResponse({
+    response: JSON.stringify({
+      allow: true,
+      details: policySuccessDetails,
+    }),
+  });
 })();

@@ -1,10 +1,9 @@
 /// <reference lib="dom" />
 import { type LitNodeClientNodeJs } from '@lit-protocol/lit-node-client-nodejs';
-import type { EvmContractConditions, SessionSigsMap } from '@lit-protocol/types';
+import type { AccessControlConditions, SessionSigsMap } from '@lit-protocol/types';
 import { StoredKeyData } from "@lit-protocol/wrapped-keys";
 import { encryptString } from "@lit-protocol/encryption";
 import { Keypair } from "@solana/web3.js";
-import { getAccessControlConditions } from '@lit-protocol/aw-tool';
 import crypto from 'crypto';
 import * as ethers from 'ethers';
 
@@ -91,10 +90,20 @@ export async function mintWrappedKey(
   const tokenId = tokenIdBN.toString();
   console.log('Converted PKP address to tokenId:', tokenId);
 
-  const evmControlConditions: EvmContractConditions = getAccessControlConditions(tokenId, litNetwork);
+  const accessControlConditions: AccessControlConditions = [{
+    contractAddress: '',
+    standardContractType: '',
+    chain: 'ethereum' as const,
+    method: '',
+    parameters: [':currentActionIpfsId'],
+    returnValueTest: {
+      comparator: '=',
+      value: 'SOLANA_TOOL_IPFS_ID',
+    },
+  }];
 
   const { ciphertext, dataToEncryptHash } = await encryptString({
-    evmContractConditions: evmControlConditions,
+    accessControlConditions: accessControlConditions,
     dataToEncrypt: Buffer.from(solanaKeypair.secretKey).toString('base64'),
   },
     litNodeClient

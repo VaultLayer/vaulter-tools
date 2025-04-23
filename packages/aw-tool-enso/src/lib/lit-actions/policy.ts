@@ -1,17 +1,25 @@
 import {
-  checkLitAuthAddressIsDelegatee,
-  getPkpToolRegistryContract,
-  getPolicyParameters,
+  validatePolicyIsPermitted,
+  decodePolicyParameters,
 } from '@lit-protocol/aw-tool';
+import { type Policy, type DecodedPolicyParams } from '@lit-protocol/aw-tool';
 import { getAddress } from 'ethers/lib/utils';
 
 declare global {
   // Required Inputs
   const parentToolIpfsCid: string;
-  const pkpToolRegistryContractChain: string;
-  const pkpEthAddress: string;
-  const delegateeAddress: string;
-  const toolParameters: {
+  const vaulterContractChain: string;
+  const vincentAppId: string;
+  const vincentAppVersion: string;
+  const userPkpInfo: { tokenId: string, ethAddress: string, publicKey: string };
+  const policy: Policy;
+
+  // This is being passed as a parameter and is the
+  // Lit jsParams given to the Tool Lit Action
+  const toolParams: {
+    pkpEthAddress: string;
+    psbtBase64: string;
+    authSig: string;
     amountIn: string;
     tokenIn: string;
     tokenOut: string;
@@ -19,59 +27,54 @@ declare global {
 }
 
 (async () => {
-  const pkpToolRegistryContract = await getPkpToolRegistryContract(
-    pkpToolRegistryContractChain
-  );
+  const policySuccessDetails = [];
 
-  const isDelegatee = await checkLitAuthAddressIsDelegatee(
-    pkpToolRegistryContract,
-    pkpEthAddress
-  );
-  if (!isDelegatee) {
-    throw new Error(
-      `Session signer ${ethers.utils.getAddress(
-        LitAuth.authSigAddress
-      )} is not a delegatee for PKP ${pkpEthAddress}`
-    );
+  const policyValidationResult = await validatePolicyIsPermitted(vaulterContractChain, userPkpInfo.ethAddress, parentToolIpfsCid);
+  if ('allow' in policyValidationResult && !policyValidationResult.allow) {
+    Lit.Actions.setResponse({
+      response: JSON.stringify(policyValidationResult),
+    });
+    return;
   }
 
-  // Get policy parameters
-  const policyParameters = await getPolicyParameters(
-    pkpToolRegistryContract,
-    pkpEthAddress,
-    parentToolIpfsCid,
-    delegateeAddress,
-    ['allowedTokens']
-  );
+  policySuccessDetails.push(...policyValidationResult.details);
 
-  let allowedTokens: string[] = [];
-  // Add your policy validation logic here using policyParameters
-  for (const parameter of policyParameters) {
-    const value = ethers.utils.toUtf8String(parameter.value);
-    allowedTokens = JSON.parse(value).map(getAddress);
-    console.log(`Formatted allowedTokens: ${allowedTokens.join(', ')}`);
-  }
+  // Decode policy parameters
+  const policyParameters: DecodedPolicyParams = decodePolicyParameters(policy.parameters);
+
+  let allowedTokens: string[] = policyParameters.allowedTokens;
 
   if (allowedTokens.length > 0) {
-    console.log(`Checking if ${toolParameters.tokenIn} is an allowed token...`);
-    if (!allowedTokens.includes(getAddress(toolParameters.tokenIn))) {
+    console.log(`Checking if ${toolParams.tokenIn} is an allowed token...`);
+    if (!allowedTokens.includes(getAddress(toolParams.tokenIn))) {
       throw new Error(
         `Token ${
-          toolParameters.tokenIn
+          toolParams.tokenIn
         } not allowed. Allowed tokens: ${allowedTokens.join(', ')}`
       );
     }
 
     console.log(
-      `Checking if ${toolParameters.tokenOut} is an allowed token...`
+      `Checking if ${toolParams.tokenOut} is an allowed token...`
     );
-    if (!allowedTokens.includes(getAddress(toolParameters.tokenOut))) {
+    if (!allowedTokens.includes(getAddress(toolParams.tokenOut))) {
       throw new Error(
         `Token ${
-          toolParameters.tokenOut
+          toolParams.tokenOut
         } not allowed. Allowed tokens: ${allowedTokens.join(', ')}`
       );
     }
   }
+
+  console.log(`Policy ${policy.policyIpfsCid} executed successfully`);
+  policySuccessDetails.push(`Policy ${policy.policyIpfsCid} executed successfully`);
+
+  Lit.Actions.setResponse({
+    response: JSON.stringify({
+      allow: true,
+      details: policySuccessDetails,
+    }),
+  });
+  
 })();
 

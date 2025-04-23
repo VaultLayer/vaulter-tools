@@ -29,7 +29,7 @@ async function buildFile(entryPoint, outfile, network, config) {
 
 async function buildAction(network) {
   const config = networks[network];
-  const mainEntryPoint = path.resolve(
+  const toolEntryPoint = path.resolve(
     __dirname,
     '../../src/lib/lit-actions/tool.ts'
   );
@@ -38,7 +38,7 @@ async function buildAction(network) {
     '../../src/lib/lit-actions/policy.ts'
   );
 
-  const mainOutfile = path.resolve(
+  const toolOutfile = path.resolve(
     __dirname,
     '../../dist',
     `deployed-lit-action-${network}.js`
@@ -50,14 +50,12 @@ async function buildAction(network) {
   );
 
   await Promise.all([
-    buildFile(mainEntryPoint, mainOutfile, network, config),
+    buildFile(toolEntryPoint, toolOutfile, network, config),
     buildFile(policyEntryPoint, policyOutfile, network, config),
   ]);
 }
 
 // Build for each network
 Promise.all([
-  buildAction('datil-dev'),
-  buildAction('datil-test'),
   buildAction('datil'),
 ]).catch(() => process.exit(1));

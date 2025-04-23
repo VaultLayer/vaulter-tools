@@ -162,13 +162,13 @@ export interface AwTool<
      * @param policy - The policy object to encode.
      * @returns The encoded policy string.
      */
-    encode: (policy: TPolicy) => string;
+    encode?: (policy: TPolicy) => string;
 
     /**
      * Function to decode a policy string back into a policy object.
      * @param encodedPolicy - The encoded policy string to decode.
      * @returns The decoded policy object.
      */
-    decode: (encodedPolicy: string) => TPolicy;
+    decode?: (encodedPolicy: string) => TPolicy;
   };
 }

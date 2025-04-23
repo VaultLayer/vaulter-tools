@@ -1,13 +1,12 @@
 import {
-  fetchToolPolicyFromRegistry,
+  validatePkpToolPolicies,
   getPkpInfo,
-  getPkpToolRegistryContract,
+  VAULTER_TOOL_ADDRESS,
   NETWORK_CONFIG,
   getPkpPermissionsContract,
   checkLitAuthAddressIsErc721Owner,
   getRandomRpcUrl,
   checkPermissionsContract,
-  checkToolStatusFromRegistry,
 } from '@lit-protocol/aw-tool';
 
 import { getGasData } from './utils/get-gas-data';
@@ -26,9 +25,29 @@ declare global {
     contractAddress: string;
     functionAbi: string;
     functionName: string;
-    functionArgs: any[];
+    functionArgs?: any[];
+    functionArgsBase64?: string;
     value?: string;
   };
+}
+
+export const getFunctionArgs = (functionArgsBase64: string): any =>{
+ const utf8Bytes = ethers.utils.arrayify(functionArgsBase64);
+ const b64 = ethers.utils.toUtf8String(utf8Bytes);
+ const json = Buffer.from(b64, 'base64').toString('utf8');
+
+ // Parse JSON, converting numeric strings back to BigInt
+ return JSON.parse(json, (_key, value) => {
+   if (typeof value === 'string' && /^-?\d+$/.test(value)) {
+     // string of digits, treat as BigInt
+     try {
+       return BigInt(value);
+     } catch {
+       return value;
+     }
+   }
+   return value;
+ });
 }
 
 (async () => {
@@ -38,6 +57,18 @@ declare global {
 
     console.log("ERC721 authSig:", params.authSig);
     const authSig = JSON.parse(params.authSig);
+    
+    if (!params.functionArgs && !params.functionArgsBase64) {
+      throw new Error('Either functionArgs or functionArgsBase64 must be provided');
+    }    
+    const functionArgs = params.functionArgsBase64
+      ? getFunctionArgs(params.functionArgsBase64) : params.functionArgs;
+    /*
+    const decodedFunctionArgs = JSON.stringify(functionArgs, (_key, val) =>
+        typeof val === 'bigint' ? val.toString() : val
+      );
+    console.log(`Function Args: ${JSON.stringify(decodedFunctionArgs)}`);
+    */
     
     // Block if trying to change the permissions contract
     // It ensures that no new Lit Actions or Tools can be added to the PKP.
@@ -62,67 +93,37 @@ declare global {
       authSig.erc721TokenId,
     );
     if (!isErc721Owner) {
-      const pkpToolRegistryContract: ethers.Contract = await getPkpToolRegistryContract(
-        authSig.chain,
-      );
-      console.log(`Using PKP Tool Registry Contract: ${pkpToolRegistryContract.address}`);
+      const vaulterToolAddress = VAULTER_TOOL_ADDRESS[authSig.chain];
+      console.log(`Using Vaulter PKP Tool Registry Contract: ${vaulterToolAddress}`);
       // Block if trying to change the ToolRegistry contract
       // It ensures that the delegatees cannot make changes to the Tools or Policies for this PKP.
-      if (params.chain.toLowerCase() === authSig.chain.toLowerCase() && pkpToolRegistryContract.address.toLowerCase() === params.contractAddress.toLowerCase()) {
+      if (params.chain.toLowerCase() === authSig.chain.toLowerCase() && vaulterToolAddress.address.toLowerCase() === params.contractAddress.toLowerCase()) {
         throw new Error(
-        `Changes to ToolRegistry Contract ${params.contractAddress} not allowed.`
+        `Changes to Vaulter Tool Registry Contract ${params.contractAddress} not allowed.`
         );
       }
+
       const delegateeAddress = ethers.utils.getAddress(LitAuth.authSigAddress);
       const toolIpfsCid = LitAuth.actionIpfsIds[0];
 
-      await checkToolStatusFromRegistry(
-        pkpToolRegistryContract,
-        pkp.ethAddress,
+      const policiesResponse = await validatePkpToolPolicies(
+        authSig.chain,
         delegateeAddress,
-        toolIpfsCid
-      )
-      const toolPolicy = await fetchToolPolicyFromRegistry(
-        pkpToolRegistryContract,
-        pkp.ethAddress,
-        delegateeAddress,
-        toolIpfsCid
+        pkp,
+        toolIpfsCid,
+        {
+          ...params,
+        }
       );
-
-      if (
-        toolPolicy.enabled &&
-        toolPolicy.policyIpfsCid !== undefined &&
-        toolPolicy.policyIpfsCid !== '0x' &&
-        toolPolicy.policyIpfsCid !== ''
-      ) {
-        console.log(`Executing policy ${toolPolicy.policyIpfsCid}`);
-
-        const policyParams = {
-          parentToolIpfsCid: toolIpfsCid,
-          pkpToolRegistryContractChain: authSig.chain,
-          delegateeAddress,
-          pkpEthAddress: pkp.ethAddress,
-          contractInfo: {
-            chain: params.chain,
-            contractAddress: params.contractAddress,
-            functionAbi: params.functionAbi,
-            functionName: params.functionName,
-            functionArgs: params.functionArgs,
-            value: params.value || '0',
-          },
-        };
-
-        await Lit.Actions.call({
-          ipfsId: toolPolicy.policyIpfsCid,
-          params: policyParams,
-        });
-      } else {
+      console.log(`validatePkpToolPolicies response: ${JSON.stringify(policiesResponse)}`);
+  
+      if (policiesResponse.status === 'error') {
         throw new Error(
-          `Invalid or no policy found for tool ${toolIpfsCid} on PKP ${pkp.tokenId} for delegatee ${delegateeAddress}`
-        ); 
+          `Invalid or no policies found for tool ${toolIpfsCid} on PKP ${pkp.ethAddress} for delegatee ${delegateeAddress}`
+        );  
       }
     }
-
+    
     const rpcUrl = await getRandomRpcUrl(params.chain);
     const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
     const gasData = await getGasData(provider, pkp.ethAddress);
@@ -131,7 +132,7 @@ declare global {
       params.contractAddress,
       params.functionAbi,
       params.functionName,
-      params.functionArgs,
+      functionArgs,
       pkp.ethAddress,
       params.value || '0'
     );
@@ -140,7 +141,7 @@ declare global {
       params.contractAddress,
       params.functionAbi,
       params.functionName,
-      params.functionArgs,
+      functionArgs,
       gasLimit,
       gasData,
       params.chainId,

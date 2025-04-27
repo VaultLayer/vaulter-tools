@@ -57,5 +57,7 @@ async function buildAction(network) {
 
 // Build for each network
 Promise.all([
+  buildAction('datil-dev'),
+  buildAction('datil-test'),
   buildAction('datil'),
 ]).catch(() => process.exit(1));

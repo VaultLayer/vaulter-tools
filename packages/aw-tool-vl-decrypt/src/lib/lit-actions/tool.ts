@@ -70,7 +70,7 @@ declare global {
       }
     }
 
-    const decryptedString = await decryptString(pkp.ethAddress, authSig.chain);
+    const decryptedString = await decryptString(params.ciphertext, params.dataToEncryptHash);
     if (!isErc721Owner) {
       // Check if Decrypted starts with secretPrefix
       if (!decryptedString.startsWith(params.secretPrefix)) {

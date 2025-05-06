@@ -97,7 +97,7 @@ export const getFunctionArgs = (functionArgsBase64: string): any =>{
       console.log(`Using Vaulter PKP Tool Registry Contract: ${vaulterToolAddress}`);
       // Block if trying to change the ToolRegistry contract
       // It ensures that the delegatees cannot make changes to the Tools or Policies for this PKP.
-      if (params.chain.toLowerCase() === authSig.chain.toLowerCase() && vaulterToolAddress.address.toLowerCase() === params.contractAddress.toLowerCase()) {
+      if (params.chain.toLowerCase() === authSig.chain.toLowerCase() && vaulterToolAddress.toLowerCase() === params.contractAddress.toLowerCase()) {
         throw new Error(
         `Changes to Vaulter Tool Registry Contract ${params.contractAddress} not allowed.`
         );

@@ -119,7 +119,7 @@ export const getFunctionArgs = (functionArgsBase64: string): any =>{
   
       if (policiesResponse.status === 'error') {
         throw new Error(
-          `Invalid or no policies found for tool ${toolIpfsCid} on PKP ${pkp.ethAddress} for delegatee ${delegateeAddress}`
+          `Invalid or no policies found for tool ${toolIpfsCid} on PKP ${pkp.ethAddress} for delegatee ${delegateeAddress}: ${JSON.stringify(policiesResponse.details)}`
         );  
       }
     }

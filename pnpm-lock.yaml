@@ -272,104 +272,11 @@ importers:
         specifier: ^3.24.1
         version: 3.24.2
 
-  packages/aw-tool-enso:
-    dependencies:
-      '@ensofinance/sdk':
-        specifier: ^1.0.10
-        version: 1.0.15
-      '@lit-protocol/aw-tool':
-        specifier: workspace:*
-        version: link:../aw-tool
-      ethers:
-        specifier: ^5.7.2
-        version: 5.7.2(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      tslib:
-        specifier: ^2.8.1
-        version: 2.8.1
-      zod:
-        specifier: ^3.24.1
-        version: 3.24.2
-    devDependencies:
-      '@dotenvx/dotenvx':
-        specifier: ^1.31.3
-        version: 1.39.1
-      esbuild:
-        specifier: ^0.19.11
-        version: 0.19.12
-      node-fetch:
-        specifier: ^2.7.0
-        version: 2.7.0
-
-  packages/aw-tool-erc20-transfer:
-    dependencies:
-      '@lit-protocol/aw-tool':
-        specifier: workspace:*
-        version: link:../aw-tool
-      ethers:
-        specifier: ^5.7.2
-        version: 5.7.2(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      tslib:
-        specifier: ^2.8.1
-        version: 2.8.1
-      zod:
-        specifier: ^3.24.1
-        version: 3.24.2
-    devDependencies:
-      '@dotenvx/dotenvx':
-        specifier: ^1.31.3
-        version: 1.39.1
-      esbuild:
-        specifier: ^0.19.11
-        version: 0.19.12
-      node-fetch:
-        specifier: ^2.7.0
-        version: 2.7.0
-
-  packages/aw-tool-jupiter-swap:
-    dependencies:
-      '@lit-protocol/aw-tool':
-        specifier: workspace:*
-        version: link:../aw-tool
-      '@solana/web3.js':
-        specifier: ^1.98.0
-        version: 1.98.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      ethers:
-        specifier: ^5.7.2
-        version: 5.7.2(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      tslib:
-        specifier: ^2.8.1
-        version: 2.8.1
-      zod:
-        specifier: ^3.24.1
-        version: 3.24.2
-    devDependencies:
-      '@dotenvx/dotenvx':
-        specifier: ^1.31.3
-        version: 1.39.1
-      esbuild:
-        specifier: ^0.19.11
-        version: 0.19.12
-      node-fetch:
-        specifier: ^2.7.0
-        version: 2.7.0
-
   packages/aw-tool-registry:
     dependencies:
       '@lit-protocol/aw-tool':
         specifier: workspace:*
         version: link:../aw-tool
-      '@lit-protocol/aw-tool-enso':
-        specifier: workspace:*
-        version: link:../aw-tool-enso
-      '@lit-protocol/aw-tool-erc20-transfer':
-        specifier: workspace:*
-        version: link:../aw-tool-erc20-transfer
-      '@lit-protocol/aw-tool-jupiter-swap':
-        specifier: workspace:*
-        version: link:../aw-tool-jupiter-swap
-      '@lit-protocol/aw-tool-uniswap-swap':
-        specifier: workspace:*
-        version: link:../aw-tool-uniswap-swap
       '@lit-protocol/aw-tool-vl-call-contract':
         specifier: workspace:*
         version: link:../aw-tool-vl-call-contract
@@ -388,31 +295,6 @@ importers:
       tslib:
         specifier: ^2.3.0
         version: 2.8.1
-
-  packages/aw-tool-uniswap-swap:
-    dependencies:
-      '@lit-protocol/aw-tool':
-        specifier: workspace:*
-        version: link:../aw-tool
-      ethers:
-        specifier: ^5.7.2
-        version: 5.7.2(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      tslib:
-        specifier: ^2.8.1
-        version: 2.8.1
-      zod:
-        specifier: ^3.24.1
-        version: 3.24.2
-    devDependencies:
-      '@dotenvx/dotenvx':
-        specifier: ^1.31.3
-        version: 1.39.1
-      esbuild:
-        specifier: ^0.19.11
-        version: 0.19.12
-      node-fetch:
-        specifier: ^2.7.0
-        version: 2.7.0
 
   packages/aw-tool-vl-call-contract:
     dependencies:
@@ -784,43 +666,6 @@ importers:
       typescript-eslint:
         specifier: ^8.29.0
         version: 8.29.0(eslint@9.24.0(jiti@1.21.7))(typescript@5.8.2)
-
-  packages/law-cli:
-    dependencies:
-      '@lit-protocol/agent-wallet':
-        specifier: workspace:*
-        version: link:../agent-wallet
-      '@lit-protocol/constants':
-        specifier: 7.0.6
-        version: 7.0.6(bufferutil@4.0.9)(typescript@5.8.2)(utf-8-validate@5.0.10)
-      '@lit-protocol/types':
-        specifier: 7.0.6
-        version: 7.0.6(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      chalk:
-        specifier: 4.1.2
-        version: 4.1.2
-      ethers:
-        specifier: v5
-        version: 5.7.2(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      node-localstorage:
-        specifier: ^3.0.5
-        version: 3.0.5
-      prompts:
-        specifier: ^2.4.2
-        version: 2.4.2
-      tslib:
-        specifier: ^2.3.0
-        version: 2.8.1
-      zod:
-        specifier: ^3.24.1
-        version: 3.24.2
-    devDependencies:
-      '@types/node-localstorage':
-        specifier: ^1.3.3
-        version: 1.3.3
-      '@types/prompts':
-        specifier: ^2.4.9
-        version: 2.4.9
 
   packages/pentest:
     dependencies:

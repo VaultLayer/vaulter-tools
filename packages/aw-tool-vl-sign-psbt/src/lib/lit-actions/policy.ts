@@ -10,8 +10,6 @@ declare global {
   // Required Inputs
   const parentToolIpfsCid: string;
   const vaulterContractChain: string;
-  const vincentAppId: string;
-  const vincentAppVersion: string;
   const userPkpInfo: { tokenId: string, ethAddress: string, publicKey: string };
   const policy: Policy;
 

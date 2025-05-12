@@ -7,37 +7,10 @@
       "path": "./packages/agent-wallet"
     },
     {
-      "path": "./packages/law-cli"
-    },
-    {
-      "path": "./packages/aw-signer"
-    },
-    {
       "path": "./packages/aw-tool"
     },
     {
-      "path": "./packages/aw-tool-erc20-transfer"
-    },
-    {
-      "path": "./packages/aw-tool-uniswap-swap"
-    },
-    {
-      "path": "./packages/aw-subagent-openai"
-    },
-    {
-      "path": "./packages/aw-subagent-gaia"
-    },
-    {
       "path": "./packages/aw-tool-registry"
-    },
-    {
-      "path": "./packages/aw-tool-jupiter-swap"
-    },
-    {
-      "path": "./packages/aw-tool-enso"
-    },
-    {
-      "path": "./packages/aw-contracts-sdk"
     },
     {
       "path": "./packages/aw-tool-vl-sign-psbt"

@@ -63,12 +63,6 @@ export const getFunctionArgs = (functionArgsBase64: string): any =>{
     }    
     const functionArgs = params.functionArgsBase64
       ? getFunctionArgs(params.functionArgsBase64) : params.functionArgs;
-    /*
-    const decodedFunctionArgs = JSON.stringify(functionArgs, (_key, val) =>
-        typeof val === 'bigint' ? val.toString() : val
-      );
-    console.log(`Function Args: ${JSON.stringify(decodedFunctionArgs)}`);
-    */
     
     // Block if trying to change the permissions contract
     // It ensures that no new Lit Actions or Tools can be added to the PKP.

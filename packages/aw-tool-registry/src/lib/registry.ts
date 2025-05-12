@@ -1,8 +1,4 @@
 import type { AwTool } from '@lit-protocol/aw-tool';
-import { ERC20Transfer } from '@lit-protocol/aw-tool-erc20-transfer';
-import { UniswapSwap } from '@lit-protocol/aw-tool-uniswap-swap';
-import { JupiterSwap } from '@lit-protocol/aw-tool-jupiter-swap';
-import { Enso } from '@lit-protocol/aw-tool-enso';
 import { VlSignPsbt } from '@lit-protocol/aw-tool-vl-sign-psbt';
 import { VlCallContract } from '@lit-protocol/aw-tool-vl-call-contract';
 import { VlCoinTransfer } from '@lit-protocol/aw-tool-vl-coin-transfer';
@@ -123,11 +119,7 @@ export function listAllTools<T extends AwTool<any, any>>(): Array<{
   return tools;
 }
 
-// Register the ERC20Transfer tool
-registerTool('ERC20Transfer', ERC20Transfer);
-registerTool('UniswapSwap', UniswapSwap);
-registerTool('JupiterSwap', JupiterSwap);
-registerTool('Enso', Enso);
+// Register tools
 registerTool('VlSignPsbt', VlSignPsbt);
 registerTool('VlCallContract', VlCallContract);
 registerTool('VlCoinTransfer', VlCoinTransfer);

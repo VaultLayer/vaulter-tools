@@ -25,18 +25,6 @@
       "path": "../aw-tool-vl-sign-psbt/tsconfig.lib.json"
     },
     {
-      "path": "../aw-tool-uniswap-swap/tsconfig.lib.json"
-    },
-    {
-      "path": "../aw-tool-jupiter-swap/tsconfig.lib.json"
-    },
-    {
-      "path": "../aw-tool-erc20-transfer/tsconfig.lib.json"
-    },
-    {
-      "path": "../aw-tool-enso/tsconfig.lib.json"
-    },
-    {
       "path": "../aw-tool/tsconfig.lib.json"
     }
   ],

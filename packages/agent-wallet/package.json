@@ -6,8 +6,6 @@
   },
   "dependencies": {
     "@lit-protocol/constants": "7.0.6",
-    "@lit-protocol/aw-subagent-openai": "workspace:*",
-    "@lit-protocol/aw-signer": "workspace:*",
     "@lit-protocol/aw-tool": "workspace:*",
     "@lit-protocol/aw-tool-registry": "workspace:*",
     "bs58": "^6.0.0",

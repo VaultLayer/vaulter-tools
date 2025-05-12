@@ -16,18 +16,6 @@
       "path": "../aw-tool-vl-sign-psbt"
     },
     {
-      "path": "../aw-tool-uniswap-swap"
-    },
-    {
-      "path": "../aw-tool-jupiter-swap"
-    },
-    {
-      "path": "../aw-tool-erc20-transfer"
-    },
-    {
-      "path": "../aw-tool-enso"
-    },
-    {
       "path": "../aw-tool"
     },
     {

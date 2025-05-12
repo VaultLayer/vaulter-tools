@@ -16,31 +16,10 @@
       "path": "../aw-tool-vl-sign-psbt"
     },
     {
-      "path": "../aw-tool-uniswap-swap"
-    },
-    {
-      "path": "../aw-tool-jupiter-swap"
-    },
-    {
-      "path": "../aw-tool-erc20-transfer"
-    },
-    {
-      "path": "../aw-tool-enso"
-    },
-    {
       "path": "../aw-tool-registry"
     },
     {
       "path": "../aw-tool"
-    },
-    {
-      "path": "../aw-contracts-sdk"
-    },
-    {
-      "path": "../aw-signer"
-    },
-    {
-      "path": "../aw-subagent-openai"
     },
     {
       "path": "./tsconfig.lib.json"

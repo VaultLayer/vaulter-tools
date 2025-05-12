@@ -25,39 +25,5 @@
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
   "exclude": ["node_modules"],
-  "references": [
-    {
-      "path": "../aw-tool-vl-decrypt"
-    },
-    {
-      "path": "../aw-tool-vl-coin-transfer"
-    },
-    {
-      "path": "../aw-tool-vl-call-contract"
-    },
-    {
-      "path": "../aw-tool-vl-sign-psbt"
-    },
-    {
-      "path": "../aw-tool-uniswap-swap"
-    },
-    {
-      "path": "../aw-tool-jupiter-swap"
-    },
-    {
-      "path": "../aw-tool-erc20-transfer"
-    },
-    {
-      "path": "../aw-tool-enso"
-    },
-    {
-      "path": "../aw-tool-registry"
-    },
-    {
-      "path": "../aw-tool"
-    },
-    {
-      "path": "../aw-contracts-sdk"
-    }
-  ]
+  "references": []
 }

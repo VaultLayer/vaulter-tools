@@ -1,5 +1,3 @@
-export * from '@lit-protocol/aw-signer';
-export * from '@lit-protocol/aw-subagent-openai';
 export {
   getToolByIpfsCid,
   getToolByName,

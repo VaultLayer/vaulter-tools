@@ -7,6 +7,7 @@ import {
   checkLitAuthAddressIsErc721Owner,
   getRandomRpcUrl,
   checkPermissionsContract,
+  checkIsNotCollateralizedOrHasDefaulted,
 } from '@lit-protocol/aw-tool';
 
 import { getGasData } from './utils/get-gas-data';
@@ -87,6 +88,16 @@ export const getFunctionArgs = (functionArgsBase64: string): any =>{
       authSig.erc721TokenId,
     );
     if (!isErc721Owner) {
+      // Check that the NFT is not currently collateralized and has never defaulted on our P2P Lending market,
+      // so it can be used to run delegated actions with the PKP.
+      // NOTE: if it has defaulted at least once, it cannot run delegated actions ever gain.
+      await checkIsNotCollateralizedOrHasDefaulted(
+        authSigRpcUrl,
+        authSig.chain,
+        authSig.contractAddress,
+        authSig.erc721TokenId,
+      );
+
       const vaulterToolAddress = VAULTER_TOOL_ADDRESS[authSig.chain];
       console.log(`Using Vaulter PKP Tool Registry Contract: ${vaulterToolAddress}`);
       // Block if trying to change the ToolRegistry contract

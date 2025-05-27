@@ -1,15 +1,37 @@
 [profile.default]
-src = "src"
-out = "out"
-libs = ["lib"]
-remappings = [
+src           = "src"
+out           = "out"
+libs          = ["lib"]
+remappings    = [
     "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
     "@solidstate/=lib/solidstate-solidity/contracts/"
 ]
-via_ir = true
+via_ir        = true
+solc_version  = "0.8.29"
+evm_version   = "paris"
+optimizer     = true
+optimizer_runs= 200
 
-# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
-solc_version = "0.8.29"
+# CoreDAO (same as default)
+[profile.coredao]
+# inherits default → evm_version = "paris"
+
+# BSC
+[profile.bsc]
 evm_version = "paris"
-optimizer = true
-optimizer_runs = 200
+
+# Arbitrum
+[profile.arbitrum]
+evm_version = "cancun"
+
+# Avalanche
+[profile.avalanche]
+evm_version = "shanghai"
+
+# Base
+[profile.base]
+evm_version = "shanghai"
+
+# Optimism
+[profile.optimism]
+evm_version = "shanghai"

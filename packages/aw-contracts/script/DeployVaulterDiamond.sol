@@ -22,7 +22,7 @@ import "../src/diamond-base/interfaces/IERC173.sol";
 /// @notice Foundry script for deploying the Vaulter Diamond to multiple networks
 /// @dev Uses environment variables for private key and PKP NFT contract addresses
 /// @custom:env VAULTER_DEPLOYER_PRIVATE_KEY - Private key of the deployer
-/// @custom:env DATIL_PKP_NFT_CONTRACT_ADDRESS - PKP NFT contract address on Datil
+/// @custom:env APPROVED_LIT_ACTIONS_MANAGER_ADDRESS - Address of the approved lit actions manager
 contract DeployVaulterDiamond is Script {
     /// @notice Error thrown when required environment variables are missing
     error MissingEnvironmentVariable(string name);

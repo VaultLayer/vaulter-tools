@@ -40,3 +40,4 @@ export * from './validate-pkp-tool-policies';
 export * from './validate-policy-is-permitted';
 export * from './decode-policy-parameters';
 export * from './types';
+export * from './check-erc721-is-not-collaterized';

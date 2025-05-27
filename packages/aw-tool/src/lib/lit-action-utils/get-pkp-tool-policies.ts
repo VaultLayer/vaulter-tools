@@ -1,7 +1,12 @@
 import { getRandomRpcUrl } from './get-rpc-url';
 
 export const VAULTER_TOOL_ADDRESS: any = {
-    'coreDao': '0xf9Ed835517b9c195916A6bA632e7674a6a81cF28',
+    'coreDao': '0x7662E35D95723fdE7356Ff4101cA8dccE93fA4A9',
+    'arbitrum': '0xf88A02dd1A30A25DB029278F9665aD8308FC698E',
+    'bsc': '0xee524d0b396C8F9BcfD7Ac336d17aa0397a32CbE',
+    'avalanche': '0xFA2A8db6a3a9567A0dAE1D15E32D4F4F15F329fF',
+    'base': '0x77DC6bC9324CeC254dF058E29C566735db008BBD',
+    'optimism': '0x3eD15a303b8B150BF0bBa8Ad4aE5a0627655F3D6'
   }
 
 export interface PolicyParameter {

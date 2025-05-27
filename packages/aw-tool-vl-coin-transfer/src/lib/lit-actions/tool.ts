@@ -5,6 +5,7 @@ import {
   getPkpPermissionsContract,
   checkLitAuthAddressIsErc721Owner,
   getRandomRpcUrl,
+  checkIsNotCollateralizedOrHasDefaulted,
 } from '@lit-protocol/aw-tool';
 
 import { getGasData } from './utils/get-gas-data';
@@ -53,6 +54,16 @@ declare global {
       authSig.erc721TokenId,
     );
     if (!isErc721Owner) {
+      // Check that the NFT is not currently collateralized and has never defaulted on our P2P Lending market,
+      // so it can be used to run delegated actions with the PKP.
+      // NOTE: if it has defaulted at least once, it cannot run delegated actions ever gain.
+      await checkIsNotCollateralizedOrHasDefaulted(
+        authSigRpcUrl,
+        authSig.chain,
+        authSig.contractAddress,
+        authSig.erc721TokenId,
+      );
+
       const delegateeAddress = ethers.utils.getAddress(LitAuth.authSigAddress);
       const toolIpfsCid = LitAuth.actionIpfsIds[0];
 

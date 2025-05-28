@@ -5,37 +5,14 @@ export type NFTLendingMarket = {
 };
 
 export const NFT_LENDING_MARKETS: NFTLendingMarket[] = [
-  {
-    chain: "coreDao",
-    chainId: 1116,
-    address: "0x172B22C3F0cf0ADf8E8Ec82510254c278DD18251"
-  },
-  {
-    chain: "arbitrum",
-    chainId: 42161,
-    address: "0x6e90c5f01098DfEcA6Ad3381D1d02d38D2cfD502"
-  },
-  {
-    chain: "bsc",
-    chainId: 56,
-    address: "0x9B449B5f64ffCEa62b8378AB989A7003e7544d00"
-  },
-  {
-    chain: "avalanche",
-    chainId: 43114,
-    address: "0x3F01060d9c5ddC855B5DD1db5aE70204D37e3E7E"
-  },
-  {
-    chain: "base",
-    chainId: 8453,
-    address: "0x3F01060d9c5ddC855B5DD1db5aE70204D37e3E7E"
-  },
-  {
-    chain: "optimism",
-    chainId: 10,
-    address: "0x3F01060d9c5ddC855B5DD1db5aE70204D37e3E7E"
-  }
+  { chain: "coreDao", chainId: 1116, address: "0x96ff8135890f4B65DCd19f613F35E2b8A0a18585" },
+  { chain: "arbitrum", chainId: 42161, address: "0x12500049BDC5CD660B806697D7e82eea41c433eC" },
+  { chain: "bsc", chainId: 56, address: "0xea252DA102748C84152260615D7E76958FE09597" },
+  { chain: "avalanche", chainId: 43114, address: "0xBb7A6Ddb6ED2089Cc2AB9A67F31c08E702F444b0" },
+  { chain: "base", chainId: 8453, address: "0xBb7A6Ddb6ED2089Cc2AB9A67F31c08E702F444b0" },
+  { chain: "optimism", chainId: 10, address: "0xBb7A6Ddb6ED2089Cc2AB9A67F31c08E702F444b0" }
 ];
+
 
 // Minimal ABI for the isValidCollateral view
 /**

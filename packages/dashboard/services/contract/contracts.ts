@@ -56,13 +56,18 @@ export class VaulterContracts {
       args
     );
 
-    const tx = await contract.registerApp(
+    try {
+      const tx = await contract.registerApp(
       ...args,
       {gasLimit}
-    );
+      );
       
-    await tx.wait();
-    return tx;
+      await tx.wait();
+      return tx;
+    } catch (error: any) {
+      console.error('Transaction failed:', error.reason || error.message || error);
+      throw error;
+    }
   }
 
   async addDelegatee(appId: number, delegatee: string) {

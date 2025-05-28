@@ -83,8 +83,8 @@ export default function DashboardScreen({
     return (
       <div className="flex items-center justify-center h-[50vh]">
         <div className="space-y-4 text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
-          <p className="text-sm text-gray-600">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 dark:border-gray-100 mx-auto"></div>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
             {isRefetching ? 'Refreshing...' : 'Loading...'}
           </p>
         </div>
@@ -101,40 +101,40 @@ export default function DashboardScreen({
       {statusMessage && <StatusMessage message={statusMessage} type={statusType} />}
       
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-black">Dashboard</h1>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Dashboard</h1>
         <div className="flex gap-3">
           <StatusFilterDropdown 
-            options={statusFilterOptions}
-            selectedOptionId={sortOption}
-            onChange={setSortOption}
+        options={statusFilterOptions}
+        selectedOptionId={sortOption}
+        onChange={setSortOption}
           />
           <Button
+            type="button"
             variant="default"
-            className="text-black"
             onClick={() => router.push('/create-app')}
+            className="text-black"
           >
-            <Plus className="h-4 w-4 mr-2 font-bold text-black" />
-            Create App
+            <Plus className="h-4 w-4 mr-2" /> Create App
           </Button>
         </div>
       </div>
 
       {filteredApps.length === 0 ? (
-        <div className="border rounded-lg p-8 text-center">
-          <h2 className="text-xl font-semibold mb-4 text-black">
+        <div className="border rounded-lg p-8 text-center border-gray-200 dark:border-gray-700">
+          <h2 className="text-xl font-semibold mb-4 text-black dark:text-white">
             {dashboard.length === 0 ? "No Apps Yet" : "No apps match the selected filter"}
           </h2>
-          <p className="text-gray-600 mb-6">
+          <p className="text-gray-600 dark:text-gray-400 mb-6">
             {dashboard.length === 0 
               ? "Create your first app to get started with Lit Protocol."
               : "Try a different filter or create a new app."}
           </p>
           <Button
             variant="default"
-            className="text-black"
+            className="text-black dark:text-white"
             onClick={() => router.push('/create-app')}
           >
-            <Plus className="h-4 w-4 mr-2 font-bold text-black" />
+            <Plus className="h-4 w-4 mr-2 font-bold text-black dark:text-white" />
             Create App
           </Button>
         </div>
@@ -143,24 +143,24 @@ export default function DashboardScreen({
           {filteredApps.map((app, index) => (
             <Card
               key={index}
-              className="cursor-pointer hover:shadow-md transition-shadow"
+              className="cursor-pointer hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700"
               onClick={() => router.push(`/appId/${app.appId}`)}
             >
               <CardHeader>
-                <CardTitle className="flex justify-between items-center text-black">
+                <CardTitle className="flex justify-between items-center text-black dark:text-white">
                   <span>{app.appName}</span>
-                  <span className="text-xs px-2 py-1 rounded-full bg-gray-100">
+                  <span className="text-xs px-2 py-1 rounded-full bg-gray-100 dark:bg-gray-700 dark:text-gray-300">
                     {app.deploymentStatus !== undefined && app.deploymentStatus >= 0 && app.deploymentStatus < deploymentStatusNames.length
                       ? deploymentStatusNames[app.deploymentStatus]
                       : 'DEV'}
                   </span>
                 </CardTitle>
-                <CardDescription className="text-black">
+                <CardDescription className="text-black dark:text-gray-300">
                   {app.description}
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-sm text-black">
+                <div className="text-sm text-black dark:text-gray-300">
                   <div className="mb-2">
                     <span className="font-medium">App ID:</span> {app.appId}
                   </div>

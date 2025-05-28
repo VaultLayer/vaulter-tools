@@ -1,6 +1,6 @@
 
 // VaultLayer ERC721 AuthMethodType
-const ERC721_AUTH_METHOD_TYPE = "ERC721_V0_46";
+const ERC721_AUTH_METHOD_TYPE = "ERC721_V0_49";
 
 /**
  * Checks if the current Lit Auth session signer is the ERC721 owner for the specified PKP.

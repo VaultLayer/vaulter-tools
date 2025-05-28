@@ -18,34 +18,13 @@ export default function Header() {
               priority
             />
           </Link>
-          <ConnectButton.Custom>
-            {({
-              account,
-              chain,
-              openAccountModal,
-              openConnectModal,
-              mounted,
-            }) => {
-              if (!mounted) {
-                return null;
-              }
-
-              return (
-                <button
-                  onClick={openConnectModal}
-                  className="bg-black text-white px-4 py-2 rounded-md hover:bg-black/90 transition-colors"
-                >
-                  {!account && !chain && 'Connect Wallet'}
-                  {account && chain && (
-                    <div onClick={openAccountModal} className="flex items-center gap-2">
-                      {account.displayName}
-                      {account.displayBalance ? ` (${account.displayBalance})` : ''}
-                    </div>
-                  )}
-                </button>
-              );
-            }}
-          </ConnectButton.Custom>
+          <ConnectButton
+              accountStatus={{
+                smallScreen: 'avatar',
+                largeScreen: 'full',
+              }}
+              showBalance={false}
+            />
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import {
   validatePkpToolPolicies,
   getPkpInfo,
-  VAULTER_TOOL_ADDRESS,
+  VAULTER_TOOL_POLICY_ADDRESS,
   NETWORK_CONFIG,
   getPkpPermissionsContract,
   checkLitAuthAddressIsErc721Owner,
@@ -98,7 +98,7 @@ export const getFunctionArgs = (functionArgsBase64: string): any =>{
         authSig.erc721TokenId,
       );
 
-      const vaulterToolAddress = VAULTER_TOOL_ADDRESS[authSig.chain];
+      const vaulterToolAddress = VAULTER_TOOL_POLICY_ADDRESS[authSig.chain];
       console.log(`Using Vaulter PKP Tool Registry Contract: ${vaulterToolAddress}`);
       // Block if trying to change the ToolRegistry contract
       // It ensures that the delegatees cannot make changes to the Tools or Policies for this PKP.

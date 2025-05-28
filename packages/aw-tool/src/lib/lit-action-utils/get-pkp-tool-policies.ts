@@ -1,14 +1,14 @@
 import { getRandomRpcUrl } from './get-rpc-url';
 
-export const VAULTER_TOOL_ADDRESS: any = {
-    'coreDao': '0x7662E35D95723fdE7356Ff4101cA8dccE93fA4A9',
-    'arbitrum': '0xf88A02dd1A30A25DB029278F9665aD8308FC698E',
-    'bsc': '0xee524d0b396C8F9BcfD7Ac336d17aa0397a32CbE',
-    'avalanche': '0xFA2A8db6a3a9567A0dAE1D15E32D4F4F15F329fF',
-    'base': '0x77DC6bC9324CeC254dF058E29C566735db008BBD',
-    'optimism': '0x3eD15a303b8B150BF0bBa8Ad4aE5a0627655F3D6'
+export const VAULTER_TOOL_POLICY_ADDRESS: any = {
+    'coreDao': '0xb03DC1DBC35619B56c8d6A17d202c2B6d5EA6e3d',
+    'arbitrum': '0xff9Edb48f006C4dF02853F90f9ce23078C0AeCD3',
+    'bsc': '0x7567A8eF8AECdb98504eBB8fb9B1e9Ff14dE7384',
+    'avalanche': '0x1db8E00bb7055741681dda16a405ff506678840f',
+    'base': '0x1db8E00bb7055741681dda16a405ff506678840f',
+    'optimism': '0x1db8E00bb7055741681dda16a405ff506678840f'
   }
-
+  
 export interface PolicyParameter {
     name: string;
     paramType: number;
@@ -53,7 +53,7 @@ export const getPkpToolPolicies = async (
         `function validateToolExecutionAndGetPolicies(address delegatee, address pkpEthAddress, string calldata toolIpfsCid) external view returns (tuple(bool isPermitted, uint256 appId, uint256 appVersion, tuple(string policyIpfsCid, tuple(string name, uint8 paramType, bytes value)[] parameters)[] policies) validation)`,
     ];
 
-    const vaulterToolAddress = VAULTER_TOOL_ADDRESS[vaulterContractChain];
+    const vaulterToolAddress = VAULTER_TOOL_POLICY_ADDRESS[vaulterContractChain];
     console.log(`Using Vaulter Tool Contract Address: ${vaulterToolAddress}`);
       
     const vaulterContract = new ethers.Contract(

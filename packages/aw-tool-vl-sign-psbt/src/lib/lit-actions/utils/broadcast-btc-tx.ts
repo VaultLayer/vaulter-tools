@@ -33,21 +33,40 @@ export async function pushTx(
   txHex: string,
   network: "livenet" | "testnet" = "livenet"
 ): Promise<string> {
-  const endpoint = getRandomRpcEndpoint(network);
+  const maxRetries = 2;
+  let attempt = 0;
 
-  const url = `${endpoint}/tx`;
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain" },
-    body: txHex,
-  });
+  while (attempt <= maxRetries) {
+    const endpoint = getRandomRpcEndpoint(network);
+    const url = `${endpoint}/tx`;
+    
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: txHex,
+      });
 
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Error broadcasting transaction: ${errorText}`);
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Error broadcasting transaction: ${errorText}`);
+      }
+
+      const txId = await response.text();
+
+      // Check if txId is a valid Bitcoin transaction hash (64 character hex string)
+      if (/^[a-fA-F0-9]{64}$/.test(txId.trim())) {
+        return txId.trim();
+      }
+
+      throw new Error(`Invalid endpoint ${endpoint} response: ${txId}`);
+    } catch (error) {
+      attempt++;
+      if (attempt > maxRetries) {
+        throw error;
+      }
+    }
   }
 
-  const txId = await response.text();
-
-  return txId;
+  throw new Error("Failed to broadcast transaction after retries");
 }

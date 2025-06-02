@@ -158,11 +158,36 @@ declare global {
     // Extract transaction
     const txHex = psbt.extractTransaction().toHex();
 
-    // RunOnce
-    let txId = await Lit.Actions.runOnce({ waitForResponse: true, name: "txnSender" }, async () => {
-      return await pushTx(txHex, params.btcNetwork); //return the txId to be broadcast to all other nodes
-    });
-    console.log(`Bitcoin TxId: ${txId}`);  
+    // RunOnce with retry logic for valid Bitcoin transaction hash
+    let txId: string | null = null;
+    const maxRetries = 3;
+    
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        txId = await Lit.Actions.runOnce({ waitForResponse: true, name: "txnSender" }, async () => {
+          return await pushTx(txHex, params.btcNetwork); //return the txId to be broadcast to all other nodes
+        });
+        
+        // Validate Bitcoin transaction hash (64 hex characters)
+        if (txId && typeof txId === 'string' && /^[a-fA-F0-9]{64}$/.test(txId)) {
+          console.log(`Bitcoin TxId: ${txId}`);
+          break;
+        } else {
+          console.warn(`Attempt ${attempt}: Invalid txId: ${txId}`);
+          if (attempt === maxRetries) {
+            throw new Error(`Failed to get valid transaction hash after ${maxRetries} attempts`);
+          }
+          txId = null;
+        }
+      } catch (err) {
+        console.error(`Attempt ${attempt} failed:`, err);
+        if (attempt === maxRetries) {
+          throw err;
+        }
+        // Wait before retry (exponential backoff)
+        await new Promise(resolve => setTimeout(resolve, 500 * attempt));
+      }
+    }
 
     Lit.Actions.setResponse({
       response: JSON.stringify({

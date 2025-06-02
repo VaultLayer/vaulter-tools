@@ -17,7 +17,6 @@ export const getBtcSignature = async (
   const pkForLit = pkpPublicKey.startsWith("0x")
     ? pkpPublicKey.slice(2)
     : pkpPublicKey;
-  //console.log(`getBtcSignature with ${pkpPublicKey} pkpPublicKey`);
   console.log(`getBtcSignature with hash:`, hash.toString('hex'));
 
   // Get the signature as a JSON string.

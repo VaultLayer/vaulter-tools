@@ -101,7 +101,9 @@ export default function DashboardScreen({
       {statusMessage && <StatusMessage message={statusMessage} type={statusType} />}
       
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Dashboard</h1>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Policies Contract</h1>
+        <br />
+        <p className="text-2xl font-bold text-gray-900 dark:text-gray-100"><a href='https://scan.coredao.org/address/0xb03DC1DBC35619B56c8d6A17d202c2B6d5EA6e3d' target='_blank'>0xb03DC1DBC35619B56c8d6A17d202c2B6d5EA6e3d</a> </p>
         <div className="flex gap-3">
           <StatusFilterDropdown 
         options={statusFilterOptions}

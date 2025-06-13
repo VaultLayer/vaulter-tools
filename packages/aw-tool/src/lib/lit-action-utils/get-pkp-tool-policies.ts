@@ -1,14 +1,9 @@
-import { getRandomRpcUrl } from './get-rpc-url';
+const VINCENT_CONTRACT_ADDRESS = '0x78Cd1d270Ff12BA55e98BDff1f3646426E25D932';
 
-export const VAULTER_TOOL_POLICY_ADDRESS: any = {
-    'coreDao': '0xb03DC1DBC35619B56c8d6A17d202c2B6d5EA6e3d',
-    'arbitrum': '0xff9Edb48f006C4dF02853F90f9ce23078C0AeCD3',
-    'bsc': '0x7567A8eF8AECdb98504eBB8fb9B1e9Ff14dE7384',
-    'avalanche': '0x1db8E00bb7055741681dda16a405ff506678840f',
-    'base': '0x1db8E00bb7055741681dda16a405ff506678840f',
-    'optimism': '0x1db8E00bb7055741681dda16a405ff506678840f'
-  }
-  
+const VINCENT_CONTRACT_ABI = [
+    `function validateToolExecutionAndGetPolicies(address delegatee, uint256 pkpTokenId, string calldata toolIpfsCid) external view returns (tuple(bool isPermitted, uint256 appId, uint256 appVersion, tuple(string policyIpfsCid, tuple(string name, uint8 paramType, bytes value)[] parameters)[] policies) validation)`,
+];
+
 export interface PolicyParameter {
     name: string;
     paramType: number;
@@ -43,30 +38,27 @@ export enum ParameterType {
     BYTES_ARRAY = 11
   }
 
+
 export const getPkpToolPolicies = async (
-    vaulterContractChain: string,
     delegateeAddress: string,
-    pkpEthAddress: string,
+    pkpTokenId: string,
     toolIpfsCid: string
 ): Promise<ToolExecutionResult> => {
-    const VAULTER_CONTRACT_ABI = [
-        `function validateToolExecutionAndGetPolicies(address delegatee, address pkpEthAddress, string calldata toolIpfsCid) external view returns (tuple(bool isPermitted, uint256 appId, uint256 appVersion, tuple(string policyIpfsCid, tuple(string name, uint8 paramType, bytes value)[] parameters)[] policies) validation)`,
-    ];
-
-    const vaulterToolAddress = VAULTER_TOOL_POLICY_ADDRESS[vaulterContractChain];
-    console.log(`Using Vaulter Tool Contract Address: ${vaulterToolAddress}`);
+    console.log(`Using Vincent Tool Contract Address: ${VINCENT_CONTRACT_ADDRESS}`);
       
-    const vaulterContract = new ethers.Contract(
-        vaulterToolAddress,
-        VAULTER_CONTRACT_ABI,
+    const toolPoliciesContract = new ethers.Contract(
+        VINCENT_CONTRACT_ADDRESS,
+        VINCENT_CONTRACT_ABI,
         new ethers.providers.JsonRpcProvider(
-            await getRandomRpcUrl(vaulterContractChain)
+            await Lit.Actions.getRpcUrl({
+              chain: 'yellowstone',
+            })
           )
     );
 
-    const policies = await vaulterContract.validateToolExecutionAndGetPolicies(
+    const policies = await toolPoliciesContract.validateToolExecutionAndGetPolicies(
         delegateeAddress,
-        pkpEthAddress,
+        pkpTokenId,
         toolIpfsCid
     );
 

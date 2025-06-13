@@ -83,7 +83,6 @@ export async function estimateGasWithBuffer(
 
     return gasLimitWithBuffer;
   } catch (error) {
-    console.log('Gas estimation failed');
-    return ethers.BigNumber.from('500000'); // Default gas limit
+    throw new Error('Gas estimation failed');
   }
 }

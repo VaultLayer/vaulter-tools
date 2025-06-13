@@ -1,7 +1,6 @@
 import {
   validatePkpToolPolicies,
   getPkpInfo,
-  VAULTER_TOOL_POLICY_ADDRESS,
   NETWORK_CONFIG,
   getPkpPermissionsContract,
   checkLitAuthAddressIsErc721Owner,
@@ -98,13 +97,11 @@ export const getFunctionArgs = (functionArgsBase64: string): any =>{
         authSig.erc721TokenId,
       );
 
-      const vaulterToolAddress = VAULTER_TOOL_POLICY_ADDRESS[authSig.chain];
-      console.log(`Using Vaulter PKP Tool Registry Contract: ${vaulterToolAddress}`);
-      // Block if trying to change the ToolRegistry contract
+      // Block if trying to change _any_ Lit contract
       // It ensures that the delegatees cannot make changes to the Tools or Policies for this PKP.
-      if (params.chain.toLowerCase() === authSig.chain.toLowerCase() && vaulterToolAddress.toLowerCase() === params.contractAddress.toLowerCase()) {
+      if (params.chain.toLowerCase() === 'yellowstone') {
         throw new Error(
-        `Changes to Vaulter Tool Registry Contract ${params.contractAddress} not allowed.`
+        `Changes to Vaulter Lit Contract ${params.contractAddress} not allowed.`
         );
       }
 

@@ -29,7 +29,7 @@ declare global {
 (async () => {
   const policySuccessDetails = [];
 
-  const policyValidationResult = await validatePolicyIsPermitted(vaulterContractChain, userPkpInfo.ethAddress, parentToolIpfsCid);
+  const policyValidationResult = await validatePolicyIsPermitted(vaulterContractChain, userPkpInfo, parentToolIpfsCid);
   if ('allow' in policyValidationResult && !policyValidationResult.allow) {
     Lit.Actions.setResponse({
       response: JSON.stringify(policyValidationResult),

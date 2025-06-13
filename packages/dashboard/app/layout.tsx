@@ -6,54 +6,38 @@ import { WagmiProvider } from 'wagmi';
 import { http, createConfig } from 'wagmi';
 import { injected } from 'wagmi/connectors';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { RainbowKitProvider, getDefaultConfig, midnightTheme } from '@rainbow-me/rainbowkit';
+import { RainbowKitProvider, darkTheme } from '@rainbow-me/rainbowkit';
 import '@rainbow-me/rainbowkit/styles.css';
-import {
-  arbitrum,
-  base,
-  avalanche,
-  coreDao,
-  optimism,
-  bsc
-} from 'wagmi/chains';
+import { yellowstone } from './config/chains';
 import { usePathname } from 'next/navigation';
 import { ErrorPopupProvider } from '@/providers/error-popup';
 import React from 'react';
 
-const CORE_CHAIN_ID = 1116;
-
-export const wagmiConfig = getDefaultConfig({
-  appName: 'VaultLayer',
-  projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ? process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID : '7514766637e1620e79647cf6641dc7e1',
-  chains: [
-    {
-      ...coreDao, 
-      iconUrl: '/core.png',
-    },
-    arbitrum,
-    bsc, 
-    avalanche, 
-    base,
-    optimism
-  ],
-  ssr: true,
-  
+// Export for reuse in other layouts
+export const wagmiConfig = createConfig({
+  chains: [yellowstone],
+  connectors: [injected()],
+  transports: {
+    [yellowstone.id]: http(),
+  },
 });
 
 export const queryClient = new QueryClient();
 
+export const demoAppInfo = {
+  appName: 'Vaulter',
+};
 
 // Shared provider component that can be used by both layouts
 export function SharedProviders({ children }: { children: React.ReactNode }) {
   return (
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
-      <RainbowKitProvider
-              theme={midnightTheme({
-              accentColor: '#DD622D'
-              })}
-              initialChain={CORE_CHAIN_ID}
-            >
+        <RainbowKitProvider
+          theme={darkTheme()}
+          initialChain={yellowstone}
+          appInfo={demoAppInfo}
+        >
           <ErrorPopupProvider>
             {children}
           </ErrorPopupProvider>
@@ -76,7 +60,7 @@ export default function RootLayout({
   }
   
   return (
-    <html lang="en" >
+    <html lang="en">
       <head>
         <title>Vaulter Dashboard</title>
       </head>

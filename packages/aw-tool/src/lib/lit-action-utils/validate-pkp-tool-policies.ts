@@ -7,7 +7,7 @@ export const validatePkpToolPolicies = async (
     toolIpfsCid: string,
     toolParams: Record<string, unknown>,
 ): Promise<VaulterToolResponse> => {
-    const { isPermitted, appId, appVersion, policies } = await getPkpToolPolicies(vaulterContractChain, delegateeAddress, userPkpInfo.ethAddress, toolIpfsCid);
+    const { isPermitted, appId, appVersion, policies } = await getPkpToolPolicies(delegateeAddress, userPkpInfo.tokenId, toolIpfsCid);
 
     console.log(`Retrieved Tool Policies for App ID: ${appId} App Version: ${appVersion} Delegatee: ${delegateeAddress} PKP: ${userPkpInfo.ethAddress} from Vaulter contract: ${JSON.stringify({ isPermitted, appId, appVersion, policies })}`);
 

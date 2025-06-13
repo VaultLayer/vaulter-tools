@@ -5,12 +5,14 @@ export type NFTLendingMarket = {
 };
 
 export const NFT_LENDING_MARKETS: NFTLendingMarket[] = [
-  { chain: "coreDao", chainId: 1116, address: "0x96ff8135890f4B65DCd19f613F35E2b8A0a18585" },
+  { chain: "coreDao", chainId: 1116, address: "0x485BDcF3134D56a5743Bbfe8614D6e8453a87B99" },
   { chain: "arbitrum", chainId: 42161, address: "0x12500049BDC5CD660B806697D7e82eea41c433eC" },
   { chain: "bsc", chainId: 56, address: "0xea252DA102748C84152260615D7E76958FE09597" },
   { chain: "avalanche", chainId: 43114, address: "0xBb7A6Ddb6ED2089Cc2AB9A67F31c08E702F444b0" },
   { chain: "base", chainId: 8453, address: "0xBb7A6Ddb6ED2089Cc2AB9A67F31c08E702F444b0" },
-  { chain: "optimism", chainId: 10, address: "0xBb7A6Ddb6ED2089Cc2AB9A67F31c08E702F444b0" }
+  { chain: "optimism", chainId: 10, address: "0xBb7A6Ddb6ED2089Cc2AB9A67F31c08E702F444b0" },
+  { chain: "ethereum", chainId: 1, address: "0x0Cf14D297D2c17B66c7158A1A17C82a3e8Ad259F" },
+  { chain: "polygon", chainId: 137, address: "0xA5E2Bc2BbB8F72de7a899730EAE35dC710AEee35" },
 ];
 
 
